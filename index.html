@@ -26,11 +26,17 @@ h1{margin:0;flex:1;text-align:center;color:#F5B820;font-size:24px}
 .m{padding:10px 14px;border-radius:16px;max-width:88%;white-space:pre-wrap;line-height:1.5;flex:none}
 .moi{align-self:flex-end;background:#F5B820;color:#000}
 .ia{align-self:flex-start;border:1px solid #F5B820}
+.etoile{display:block;margin-top:8px;background:none;border:1px solid #F5B820;color:#F5B820;border-radius:16px;padding:6px 12px;font-size:14px}
+.etoile:disabled{opacity:.7}
 .titre-page{color:#F5B820;font-weight:bold;font-size:20px;text-align:center;margin:6px 0}
 .vide{color:#ccc;text-align:center;margin-top:30px;font-size:17px}
 .ligne{display:flex;gap:8px;align-items:center}
 .ligne .titre{flex:1;min-width:0;text-align:left;background:#121212;color:#fff;border:1px solid #F5B820;border-radius:20px;padding:12px 14px;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ligne .suppr{background:none;border:0;color:#F5B820;font-size:20px;width:40px;height:40px;flex:none;padding:0}
+.carte{background:#0a0a0a;border:1px solid #F5B820;border-radius:16px;padding:12px 14px}
+.carte .q{color:#F5B820;font-weight:bold;font-size:15px;margin-bottom:6px}
+.carte .r{white-space:pre-wrap;line-height:1.5;font-size:16px}
+.carte .suppr-fav{margin-top:8px;background:none;border:0;color:#F5B820;font-size:15px;padding:0}
 
 #rapides{display:flex;justify-content:space-around;padding:12px 18px 8px}
 .rapide{width:66px;height:66px;border-radius:18px;border:2px solid #1f5fb4;background:#03080f;color:#2F8BFF;display:flex;align-items:center;justify-content:center;padding:0}
@@ -104,15 +110,21 @@ input::placeholder{color:#aaa}
 <script>
 const RELAIS = "https://nathan-pilot.johmukate.workers.dev";
 const CLE = "nathan-pilot-conversations";
+const CLE_FAV = "nathan-pilot-favoris";
 const $ = id => document.getElementById(id);
 const fil = $("fil"), saisie = $("saisie"), envoyer = $("envoyer"), micro = $("micro"), rapides = $("rapides");
 
 let conversations = [];
-let courante = null;
 try { conversations = JSON.parse(localStorage.getItem(CLE) || "[]"); } catch (e) { conversations = []; }
+let favoris = [];
+try { favoris = JSON.parse(localStorage.getItem(CLE_FAV) || "[]"); } catch (e) { favoris = []; }
+let courante = null;
 
 function sauver() {
   try { localStorage.setItem(CLE, JSON.stringify(conversations)); } catch (e) {}
+}
+function sauverFav() {
+  try { localStorage.setItem(CLE_FAV, JSON.stringify(favoris)); } catch (e) {}
 }
 function nettoyer(t) {
   return t.replace(/\*\*/g, "").replace(/^[ \t]*\*[ \t]+/gm, "• ")
@@ -125,6 +137,18 @@ function ajouter(texte, classe) {
   fil.appendChild(d);
   fil.scrollTop = fil.scrollHeight;
   return d;
+}
+function ajouterEtoile(bulle, question, reponse) {
+  const b = document.createElement("button");
+  b.className = "etoile";
+  b.textContent = "☆ Garder";
+  b.onclick = () => {
+    favoris.push({ id: Date.now(), question: question, reponse: reponse });
+    sauverFav();
+    b.textContent = "★ Gardé";
+    b.disabled = true;
+  };
+  bulle.appendChild(b);
 }
 function majBoutons() {
   const plein = saisie.value.trim().length > 0;
@@ -144,9 +168,15 @@ function accueil() {
 function afficherConv(c) {
   fil.innerHTML = "";
   rapides.style.display = "none";
+  let dernier = "";
   c.messages.forEach(m => {
-    if (m.role === "user") ajouter(m.content, "moi");
-    else ajouter(nettoyer(m.content), "ia");
+    if (m.role === "user") {
+      dernier = m.content;
+      ajouter(m.content, "moi");
+    } else {
+      const d = ajouter(nettoyer(m.content), "ia");
+      ajouterEtoile(d, dernier, nettoyer(m.content));
+    }
   });
 }
 function ouvrir(id) {
@@ -183,6 +213,35 @@ function listeConversations() {
     fil.appendChild(ligne);
   });
 }
+function listeFavoris() {
+  fil.innerHTML = '<div class="titre-page">Mes favoris</div>';
+  rapides.style.display = "none";
+  if (!favoris.length) {
+    fil.insertAdjacentHTML("beforeend", '<div class="vide">Aucun favori pour l\'instant. Touchez « ☆ Garder » sous une réponse de l\'IA.</div>');
+    return;
+  }
+  favoris.slice().reverse().forEach(f => {
+    const carte = document.createElement("div");
+    carte.className = "carte";
+    const q = document.createElement("div");
+    q.className = "q";
+    q.textContent = f.question || "Question";
+    const r = document.createElement("div");
+    r.className = "r";
+    r.textContent = f.reponse;
+    const suppr = document.createElement("button");
+    suppr.className = "suppr-fav";
+    suppr.textContent = "✕ Retirer des favoris";
+    suppr.onclick = () => {
+      if (!confirm("Retirer ce favori ?")) return;
+      favoris = favoris.filter(x => x !== f);
+      sauverFav();
+      listeFavoris();
+    };
+    carte.append(q, r, suppr);
+    fil.appendChild(carte);
+  });
+}
 async function poser() {
   const question = saisie.value.trim();
   if (!question || envoyer.disabled) return;
@@ -209,6 +268,7 @@ async function poser() {
     const data = await r.json();
     if (!r.ok || !data.reponse) throw new Error();
     bulle.textContent = nettoyer(data.reponse);
+    ajouterEtoile(bulle, question, nettoyer(data.reponse));
     c.messages.push({ role: "assistant", content: data.reponse });
     sauver();
   } catch (e) {
@@ -229,7 +289,7 @@ $("nouveau").onclick = accueil;
 $("menu").onclick = () => document.body.classList.add("ouvert");
 const fermer = () => document.body.classList.remove("ouvert");
 $("voile").onclick = fermer;
-const pages = [accueil, listeConversations, pageBientot, pageBientot, pageBientot, pageBientot, pageBientot];
+const pages = [accueil, listeConversations, pageBientot, pageBientot, pageBientot, listeFavoris, pageBientot];
 document.querySelectorAll("#tiroir button").forEach((b, i) => b.onclick = () => {
   fermer();
   pages[i]();
