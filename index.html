@@ -8,46 +8,83 @@
 *{box-sizing:border-box}
 body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#000;color:#fff;font-family:Roboto,sans-serif;overflow:hidden}
 button{font:inherit;cursor:pointer}
-header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:3px solid #F5B820;border-radius:0 0 50% 12%}
-h1{margin:0;font-size:23px;text-align:center}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 small{display:block;color:#FFC83D;font-style:italic;font-size:13px;font-weight:400}
-.ico{background:none;border:0;color:#F5B820;font-size:28px;width:44px;height:44px}
-.rond{background:#F5B820;color:#000;border:0;border-radius:50%;width:44px;height:44px;flex:none;font-size:22px;font-weight:bold}
+
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:3px solid #F5B820;border-radius:0 0 50% 50% / 0 0 16px 16px}
+.logo{width:46px;height:46px;flex:none;border:2px solid #F5B820;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#F5B820;font-family:Georgia,serif;font-style:italic;font-weight:bold;font-size:20px}
+h1{margin:0;flex:1;text-align:center;color:#F5B820;font-size:24px}
+.ico{background:none;border:0;color:#F5B820;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
+.ico svg{width:30px;height:30px;stroke-width:2.5}
+
 #fil{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:10px}
-#accueil{margin:auto 0;text-align:center}
-#accueil img{width:100%;max-height:38dvh;object-fit:contain}
-.paix{border:2px solid #F5B820;border-radius:26px;padding:14px;font-size:18px}
-.paix b{display:block;font-size:25px}
+#accueil{display:flex;align-items:center;gap:10px;margin:8px 0}
+#accueil img{width:46%;max-height:30dvh;object-fit:contain;flex:none}
+.bienvenue{flex:1;text-align:center}
+.bienvenue b{display:block;font-size:34px;font-weight:bold;margin-bottom:6px}
+.bienvenue span{font-size:20px;line-height:1.3}
 .m{padding:10px 14px;border-radius:16px;max-width:88%;white-space:pre-wrap;line-height:1.5;flex:none}
 .moi{align-self:flex-end;background:#F5B820;color:#000}
 .ia{align-self:flex-start;border:1px solid #F5B820}
-footer{display:flex;align-items:center;gap:6px;margin:10px;padding:5px;border:2px solid #F5B820;border-radius:30px}
-input{flex:1;min-width:0;background:none;border:0;border-left:2px solid #F5B820;color:#fff;font-size:16px;padding:10px}
-#voile{position:fixed;inset:0;background:#000a;display:none}
-nav{position:fixed;top:0;bottom:0;left:0;width:82%;max-width:320px;background:#000;border-right:2px solid #F5B820;padding:14px;overflow-y:auto;transform:translateX(-105%);transition:transform .25s}
-.ouvert nav{transform:none}
+
+#rapides{display:flex;justify-content:space-around;padding:12px 18px 8px}
+.rapide{width:66px;height:66px;border-radius:18px;border:2px solid #1f5fb4;background:#03080f;color:#2F8BFF;display:flex;align-items:center;justify-content:center;padding:0}
+.rapide svg{width:34px;height:34px;stroke-width:1.9}
+
+footer{display:flex;align-items:center;gap:8px;margin:6px 12px;padding:6px;border:2px solid #F5B820;border-radius:40px;background:#000}
+.rond{width:52px;height:52px;flex:none;border-radius:50%;border:1px solid #222;background:#0a0a0a;color:#fff;padding:0;display:flex;align-items:center;justify-content:center}
+.rond svg{width:26px;height:26px;stroke:#fff;stroke-width:2.2}
+#envoyer{display:none;width:52px;height:52px;flex:none;border-radius:50%;border:0;background:#F5B820;color:#000;font-size:22px;font-weight:bold;align-items:center;justify-content:center;padding:0}
+input{flex:1;min-width:0;background:#1a1a1a;border:0;border-radius:30px;color:#fff;font-size:16px;padding:14px 16px;outline:none}
+input::placeholder{color:#aaa}
+
+#bas{display:flex;justify-content:space-around;align-items:center;padding:12px 8px 14px;border-top:3px solid #F5B820;border-radius:44px 44px 0 0;background:#000}
+#bas button{background:none;border:0;color:#2F8BFF;width:64px;height:50px;padding:0;display:flex;align-items:center;justify-content:center}
+#bas svg{width:36px;height:36px;stroke-width:1.9}
+
+#voile{position:fixed;inset:0;background:#000a;display:none;z-index:4}
+#tiroir{position:fixed;top:0;bottom:0;left:0;width:82%;max-width:320px;background:#000;border-right:2px solid #F5B820;padding:14px;overflow-y:auto;transform:translateX(-105%);transition:transform .25s;z-index:5}
+.ouvert #tiroir{transform:none}
 .ouvert #voile{display:block}
-nav h2{text-align:center;margin:0 0 12px;border-bottom:2px solid #F5B820;padding-bottom:10px}
-nav button{display:block;width:100%;text-align:left;background:#121212;color:#fff;border:0;border-radius:24px;padding:12px 16px;margin-bottom:7px;font-size:17px}
-nav button.actif{background:#F5B820;color:#000;font-weight:bold}
+#tiroir h2{text-align:center;margin:0 0 12px;border-bottom:2px solid #F5B820;padding-bottom:10px;color:#F5B820}
+#tiroir button{display:block;width:100%;text-align:left;background:#121212;color:#fff;border:0;border-radius:24px;padding:12px 16px;margin-bottom:7px;font-size:17px}
+#tiroir button.actif{background:#F5B820;color:#000;font-weight:bold}
 #auteur{display:flex;align-items:center;gap:12px;border-top:2px solid #F5B820;padding-top:12px;font-weight:bold}
 #auteur img{width:60px;height:60px;border-radius:50%;object-fit:cover;border:3px solid #F5B820}
 </style>
 </head>
 <body>
 <header>
-<button class="ico" id="menu" aria-label="Menu">☰</button>
+<div class="logo">NP</div>
 <h1>Nathan Pilot<small>Votre assistant chrétien</small></h1>
-<button class="rond" id="nouveau" aria-label="Nouvelle conversation">+</button>
+<button class="ico" id="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
 </header>
+
 <div id="fil"></div>
+
+<div id="rapides">
+<button class="rapide" id="r1" aria-label="Conversation"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></button>
+<button class="rapide" id="r2" aria-label="Pilotage"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8.5 15.5l2.5 2.5 4.5-4.5"/></svg></button>
+<button class="rapide" id="r3" aria-label="Studio"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.3" fill="currentColor"/><circle cx="12" cy="7.5" r="1.3" fill="currentColor"/><circle cx="16" cy="10" r="1.3" fill="currentColor"/></svg></button>
+<button class="rapide" id="r4" aria-label="Explorer"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
+</div>
+
 <footer>
-<button class="ico" id="micro" aria-label="Parler">🎤</button>
-<input id="saisie" placeholder="Écrivez votre question…">
-<button class="rond" id="envoyer" aria-label="Envoyer">➤</button>
+<button class="rond" id="nouveau" aria-label="Nouvelle conversation"><svg viewBox="0 0 24 24" style="stroke-width:2.5"><path d="M12 5v14M5 12h14"/></svg></button>
+<input id="saisie" placeholder="Posez votre question…">
+<button class="rond" id="micro" aria-label="Parler"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+<button id="envoyer" aria-label="Envoyer">➤</button>
 </footer>
+
+<nav id="bas">
+<button id="b1" aria-label="Assistant"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4M2 11v4M22 11v4"/><path d="M9 13h.01M15 13h.01" stroke-width="3"/></svg></button>
+<button id="b2" aria-label="Pilotage"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><circle cx="16.5" cy="16.5" r="4"/><path d="M16.5 14.5v2l1.2 1.2"/></svg></button>
+<button id="b3" aria-label="Studio"><svg viewBox="0 0 24 24"><path d="M4 20 15 9"/><path d="M14 6l4 4"/><path d="M18 2v3M16.5 3.5h3M20 8v2M19 9h2"/></svg></button>
+<button id="b4" aria-label="Explorer"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5z"/></svg></button>
+</nav>
+
 <div id="voile"></div>
-<nav>
+<aside id="tiroir">
 <h2>✝️ Nathan Pilot<small>Votre assistant chrétien</small></h2>
 <button class="actif">🏠 Accueil</button>
 <button>💬 Conversations</button>
@@ -57,11 +94,12 @@ nav button.actif{background:#F5B820;color:#000;font-weight:bold}
 <button>⭐ Favoris</button>
 <button>⚙️ Paramètres</button>
 <div id="auteur"><img src="IMG-20261217-WA0019.jpg" alt="Nathan Mukate"><div>Nathan Mukate<small>Fondateur</small></div></div>
-</nav>
+</aside>
+
 <script>
 const RELAIS = "https://nathan-pilot.johmukate.workers.dev";
 const $ = id => document.getElementById(id);
-const fil = $("fil"), saisie = $("saisie"), envoyer = $("envoyer");
+const fil = $("fil"), saisie = $("saisie"), envoyer = $("envoyer"), micro = $("micro"), rapides = $("rapides");
 let historique = [];
 
 function nettoyer(t) {
@@ -76,15 +114,28 @@ function ajouter(texte, classe) {
   fil.scrollTop = fil.scrollHeight;
   return d;
 }
+function majBoutons() {
+  const plein = saisie.value.trim().length > 0;
+  envoyer.style.display = plein ? "flex" : "none";
+  micro.style.display = plein ? "none" : "flex";
+}
+function pageBientot() {
+  alert("Cette page arrive bientôt.");
+}
 function accueil() {
   historique = [];
-  fil.innerHTML = '<div id="accueil"><img src="accueil.jpg" alt="" onerror="this.remove()"><div class="paix"><b>Paix à vous !</b>Comment puis-je vous aider ?</div></div>';
+  fil.innerHTML = '<div id="accueil"><img src="accueil.jpg" alt="" onerror="this.remove()"><div class="bienvenue"><b>Bonjour !</b><span>Comment puis-je vous aider ?</span></div></div>';
+  rapides.style.display = "flex";
+  saisie.value = "";
+  majBoutons();
 }
 async function poser() {
   const question = saisie.value.trim();
   if (!question || envoyer.disabled) return;
   saisie.value = "";
+  majBoutons();
   if ($("accueil")) $("accueil").remove();
+  rapides.style.display = "none";
   ajouter(question, "moi");
   envoyer.disabled = true;
   const bulle = ajouter("Je réfléchis…", "ia");
@@ -109,21 +160,30 @@ async function poser() {
 
 envoyer.onclick = poser;
 saisie.onkeydown = e => { if (e.key === "Enter") poser(); };
+saisie.oninput = majBoutons;
 $("nouveau").onclick = accueil;
 $("menu").onclick = () => document.body.classList.add("ouvert");
 const fermer = () => document.body.classList.remove("ouvert");
 $("voile").onclick = fermer;
-document.querySelectorAll("nav button").forEach((b, i) => b.onclick = () => {
+document.querySelectorAll("#tiroir button").forEach((b, i) => b.onclick = () => {
   fermer();
   if (i === 0) accueil();
-  else alert("Cette page arrive bientôt.");
+  else pageBientot();
 });
-$("micro").onclick = () => {
+$("b1").onclick = () => { fil.scrollTop = fil.scrollHeight; };
+$("b2").onclick = pageBientot;
+$("b3").onclick = pageBientot;
+$("b4").onclick = pageBientot;
+$("r1").onclick = () => { fil.scrollTop = fil.scrollHeight; };
+$("r2").onclick = pageBientot;
+$("r3").onclick = pageBientot;
+$("r4").onclick = pageBientot;
+micro.onclick = () => {
   const Voix = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!Voix) return alert("Le micro ne marche pas sur ce navigateur.");
   const v = new Voix();
   v.lang = "fr-FR";
-  v.onresult = e => saisie.value = e.results[0][0].transcript;
+  v.onresult = e => { saisie.value = e.results[0][0].transcript; majBoutons(); };
   v.onerror = () => alert("Je n'ai pas entendu. Autorisez le micro et réessayez.");
   v.start();
 };
