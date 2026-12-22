@@ -26,6 +26,11 @@ h1{margin:0;flex:1;text-align:center;color:#F5B820;font-size:24px}
 .m{padding:10px 14px;border-radius:16px;max-width:88%;white-space:pre-wrap;line-height:1.5;flex:none}
 .moi{align-self:flex-end;background:#F5B820;color:#000}
 .ia{align-self:flex-start;border:1px solid #F5B820}
+.titre-page{color:#F5B820;font-weight:bold;font-size:20px;text-align:center;margin:6px 0}
+.vide{color:#ccc;text-align:center;margin-top:30px;font-size:17px}
+.ligne{display:flex;gap:8px;align-items:center}
+.ligne .titre{flex:1;min-width:0;text-align:left;background:#121212;color:#fff;border:1px solid #F5B820;border-radius:20px;padding:12px 14px;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ligne .suppr{background:none;border:0;color:#F5B820;font-size:20px;width:40px;height:40px;flex:none;padding:0}
 
 #rapides{display:flex;justify-content:space-around;padding:12px 18px 8px}
 .rapide{width:66px;height:66px;border-radius:18px;border:2px solid #1f5fb4;background:#03080f;color:#2F8BFF;display:flex;align-items:center;justify-content:center;padding:0}
@@ -63,7 +68,7 @@ input::placeholder{color:#aaa}
 <div id="fil"></div>
 
 <div id="rapides">
-<button class="rapide" id="r1" aria-label="Conversation"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></button>
+<button class="rapide" id="r1" aria-label="Conversations"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></button>
 <button class="rapide" id="r2" aria-label="Pilotage"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8.5 15.5l2.5 2.5 4.5-4.5"/></svg></button>
 <button class="rapide" id="r3" aria-label="Studio"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.3" fill="currentColor"/><circle cx="12" cy="7.5" r="1.3" fill="currentColor"/><circle cx="16" cy="10" r="1.3" fill="currentColor"/></svg></button>
 <button class="rapide" id="r4" aria-label="Explorer"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
@@ -98,10 +103,17 @@ input::placeholder{color:#aaa}
 
 <script>
 const RELAIS = "https://nathan-pilot.johmukate.workers.dev";
+const CLE = "nathan-pilot-conversations";
 const $ = id => document.getElementById(id);
 const fil = $("fil"), saisie = $("saisie"), envoyer = $("envoyer"), micro = $("micro"), rapides = $("rapides");
-let historique = [];
 
+let conversations = [];
+let courante = null;
+try { conversations = JSON.parse(localStorage.getItem(CLE) || "[]"); } catch (e) { conversations = []; }
+
+function sauver() {
+  try { localStorage.setItem(CLE, JSON.stringify(conversations)); } catch (e) {}
+}
 function nettoyer(t) {
   return t.replace(/\*\*/g, "").replace(/^[ \t]*\*[ \t]+/gm, "• ")
     .replace(/\*([^*\n]+)\*/g, "$1").replace(/^#+[ \t]*/gm, "");
@@ -123,37 +135,89 @@ function pageBientot() {
   alert("Cette page arrive bientôt.");
 }
 function accueil() {
-  historique = [];
+  courante = null;
   fil.innerHTML = '<div id="accueil"><img src="accueil.jpg" alt="" onerror="this.remove()"><div class="bienvenue"><b>Bonjour !</b><span>Comment puis-je vous aider ?</span></div></div>';
   rapides.style.display = "flex";
   saisie.value = "";
   majBoutons();
+}
+function afficherConv(c) {
+  fil.innerHTML = "";
+  rapides.style.display = "none";
+  c.messages.forEach(m => {
+    if (m.role === "user") ajouter(m.content, "moi");
+    else ajouter(nettoyer(m.content), "ia");
+  });
+}
+function ouvrir(id) {
+  const c = conversations.find(x => x.id === id);
+  if (c) { courante = c; afficherConv(c); }
+  else accueil();
+}
+function listeConversations() {
+  fil.innerHTML = '<div class="titre-page">Mes conversations</div>';
+  rapides.style.display = "none";
+  if (!conversations.length) {
+    fil.insertAdjacentHTML("beforeend", '<div class="vide">Aucune conversation enregistrée pour l\'instant.</div>');
+    return;
+  }
+  conversations.slice().reverse().forEach(c => {
+    const ligne = document.createElement("div");
+    ligne.className = "ligne";
+    const titre = document.createElement("button");
+    titre.className = "titre";
+    titre.textContent = c.titre || "Conversation";
+    titre.onclick = () => ouvrir(c.id);
+    const suppr = document.createElement("button");
+    suppr.className = "suppr";
+    suppr.textContent = "✕";
+    suppr.setAttribute("aria-label", "Supprimer");
+    suppr.onclick = () => {
+      if (!confirm("Supprimer cette conversation ?")) return;
+      conversations = conversations.filter(x => x !== c);
+      if (courante === c) courante = null;
+      sauver();
+      listeConversations();
+    };
+    ligne.append(titre, suppr);
+    fil.appendChild(ligne);
+  });
 }
 async function poser() {
   const question = saisie.value.trim();
   if (!question || envoyer.disabled) return;
   saisie.value = "";
   majBoutons();
-  if ($("accueil")) $("accueil").remove();
+  if (!courante) {
+    courante = { id: Date.now(), titre: question.slice(0, 40), messages: [] };
+    conversations.push(courante);
+  }
+  const c = courante;
+  const accueilDiv = $("accueil");
+  if (accueilDiv) accueilDiv.remove();
   rapides.style.display = "none";
   ajouter(question, "moi");
   envoyer.disabled = true;
   const bulle = ajouter("Je réfléchis…", "ia");
-  const conversation = historique;
-  conversation.push({ role: "user", content: question });
+  c.messages.push({ role: "user", content: question });
   try {
     const r = await fetch(RELAIS, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: conversation })
+      body: JSON.stringify({ messages: c.messages })
     });
     const data = await r.json();
     if (!r.ok || !data.reponse) throw new Error();
     bulle.textContent = nettoyer(data.reponse);
-    conversation.push({ role: "assistant", content: data.reponse });
+    c.messages.push({ role: "assistant", content: data.reponse });
+    sauver();
   } catch (e) {
-    conversation.pop();
+    c.messages.pop();
     bulle.textContent = "Erreur de connexion. Réessayez.";
+    if (c.messages.length === 0) {
+      conversations = conversations.filter(x => x !== c);
+      courante = null;
+    }
   }
   envoyer.disabled = false;
 }
@@ -165,16 +229,16 @@ $("nouveau").onclick = accueil;
 $("menu").onclick = () => document.body.classList.add("ouvert");
 const fermer = () => document.body.classList.remove("ouvert");
 $("voile").onclick = fermer;
+const pages = [accueil, listeConversations, pageBientot, pageBientot, pageBientot, pageBientot, pageBientot];
 document.querySelectorAll("#tiroir button").forEach((b, i) => b.onclick = () => {
   fermer();
-  if (i === 0) accueil();
-  else pageBientot();
+  pages[i]();
 });
-$("b1").onclick = () => { fil.scrollTop = fil.scrollHeight; };
+$("b1").onclick = () => { if (courante) afficherConv(courante); else accueil(); };
 $("b2").onclick = pageBientot;
 $("b3").onclick = pageBientot;
 $("b4").onclick = pageBientot;
-$("r1").onclick = () => { fil.scrollTop = fil.scrollHeight; };
+$("r1").onclick = listeConversations;
 $("r2").onclick = pageBientot;
 $("r3").onclick = pageBientot;
 $("r4").onclick = pageBientot;
