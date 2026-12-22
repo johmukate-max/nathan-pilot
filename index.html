@@ -9,59 +9,59 @@
 body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#000;color:#fff;font-family:Roboto,Arial,sans-serif;overflow:hidden}
 button{font:inherit;cursor:pointer}
 svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-small{display:block;color:#FFC83D;font-style:italic;font-size:13px;font-weight:400}
+small{display:block;color:#bdbdbd;font-style:italic;font-size:13px;font-weight:400}
 
-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:3px solid #F5B820;border-radius:0 0 50% 50% / 0 0 16px 16px}
-.logo{width:46px;height:46px;flex:none;border:2px solid #F5B820;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#F5B820;font-family:Georgia,serif;font-style:italic;font-weight:bold;font-size:20px}
-h1{margin:0;flex:1;text-align:center;color:#F5B820;font-size:24px}
-.ico{background:none;border:0;color:#F5B820;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid #3a3a3a;border-radius:0 0 50% 50% / 0 0 16px 16px}
+.logo{width:46px;height:46px;flex:none;border:1px solid #3a3a3a;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-family:Georgia,serif;font-style:italic;font-weight:bold;font-size:20px;background:#1a1a1a}
+h1{margin:0;flex:1;text-align:center;color:#fff;font-size:24px}
+.ico{background:none;border:0;color:#fff;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
 .ico svg{width:30px;height:30px;stroke-width:2.5}
 
 #fil{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:16px}
 #accueil{display:flex;align-items:center;gap:10px;margin:8px 0}
 #accueil img{width:46%;max-height:30dvh;object-fit:contain;flex:none}
 .bienvenue{flex:1;text-align:center}
-.bienvenue b{display:block;font-size:36px;font-weight:bold;margin-bottom:6px}
+.bienvenue b{display:block;font-size:36px;font-weight:bold;margin-bottom:6px;color:#fff}
 .bienvenue span{font-size:22px;line-height:1.3}
 .m{padding:14px 18px;border-radius:20px;max-width:92%;white-space:pre-wrap;line-height:1.65;font-size:20px;flex:none}
-.moi{align-self:flex-end;background:#F5B820;color:#000;border-radius:24px 24px 6px 24px}
+.moi{align-self:flex-end;background:#2f2f2f;color:#fff;border-radius:24px 24px 6px 24px}
 .ia{align-self:flex-start;background:none;color:#fff;padding:6px 2px;max-width:100%;width:100%;font-size:20px}
-.etoile{display:block;margin-top:10px;background:none;border:1px solid #F5B820;color:#F5B820;border-radius:16px;padding:6px 14px;font-size:16px}
+.etoile{display:block;margin-top:10px;background:none;border:1px solid #3a3a3a;color:#fff;border-radius:16px;padding:6px 14px;font-size:16px}
 .etoile:disabled{opacity:.7}
-.titre-page{color:#F5B820;font-weight:bold;font-size:22px;text-align:center;margin:6px 0}
-.vide{color:#ccc;text-align:center;margin-top:30px;font-size:19px;line-height:1.5}
+.titre-page{color:#fff;font-weight:bold;font-size:22px;text-align:center;margin:6px 0}
+.vide{color:#bdbdbd;text-align:center;margin-top:30px;font-size:19px;line-height:1.5}
 .ligne{display:flex;gap:8px;align-items:center}
-.ligne .titre{flex:1;min-width:0;text-align:left;background:#121212;color:#fff;border:1px solid #F5B820;border-radius:20px;padding:14px 16px;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ligne .suppr{background:none;border:0;color:#F5B820;font-size:22px;width:40px;height:40px;flex:none;padding:0}
-.carte{background:#0a0a0a;border:1px solid #F5B820;border-radius:18px;padding:14px 16px}
-.carte .q{color:#F5B820;font-weight:bold;font-size:18px;margin-bottom:8px}
+.ligne .titre{flex:1;min-width:0;text-align:left;background:#1a1a1a;color:#fff;border:1px solid #3a3a3a;border-radius:20px;padding:14px 16px;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ligne .suppr{background:none;border:0;color:#bdbdbd;font-size:22px;width:40px;height:40px;flex:none;padding:0}
+.carte{background:#111;border:1px solid #3a3a3a;border-radius:18px;padding:14px 16px}
+.carte .q{color:#fff;font-weight:bold;font-size:18px;margin-bottom:8px}
 .carte .r{white-space:pre-wrap;line-height:1.6;font-size:19px}
-.carte .suppr-fav{margin-top:10px;background:none;border:0;color:#F5B820;font-size:16px;padding:0}
+.carte .suppr-fav{margin-top:10px;background:none;border:0;color:#bdbdbd;font-size:16px;padding:0}
 
 #rapides{display:flex;justify-content:space-around;padding:12px 18px 8px}
 .rapide{width:66px;height:66px;border-radius:18px;border:2px solid #1f5fb4;background:#03080f;color:#2F8BFF;display:flex;align-items:center;justify-content:center;padding:0}
 .rapide svg{width:34px;height:34px;stroke-width:1.9}
 
-footer{display:flex;align-items:center;gap:8px;margin:6px 12px;padding:6px;border:2px solid #F5B820;border-radius:40px;background:#000}
-.rond{width:52px;height:52px;flex:none;border-radius:50%;border:1px solid #222;background:#0a0a0a;color:#fff;padding:0;display:flex;align-items:center;justify-content:center}
+footer{display:flex;align-items:center;gap:8px;margin:6px 12px;padding:6px;border:1px solid #3a3a3a;border-radius:40px;background:#000}
+.rond{width:52px;height:52px;flex:none;border-radius:50%;border:0;background:#1a1a1a;color:#fff;padding:0;display:flex;align-items:center;justify-content:center}
 .rond svg{width:26px;height:26px;stroke:#fff;stroke-width:2.2}
-#envoyer{display:none;width:52px;height:52px;flex:none;border-radius:50%;border:0;background:#F5B820;color:#000;font-size:22px;font-weight:bold;align-items:center;justify-content:center;padding:0}
+#envoyer{display:none;width:52px;height:52px;flex:none;border-radius:50%;border:0;background:#fff;color:#000;font-size:22px;font-weight:bold;align-items:center;justify-content:center;padding:0}
 input{flex:1;min-width:0;background:#1a1a1a;border:0;border-radius:30px;color:#fff;font-size:18px;padding:15px 16px;outline:none}
-input::placeholder{color:#aaa}
+input::placeholder{color:#8a8a8a}
 
-#bas{display:flex;justify-content:space-around;align-items:center;padding:12px 8px 14px;border-top:3px solid #F5B820;border-radius:44px 44px 0 0;background:#000}
+#bas{display:flex;justify-content:space-around;align-items:center;padding:12px 8px 14px;border-top:1px solid #3a3a3a;border-radius:44px 44px 0 0;background:#000}
 #bas button{background:none;border:0;color:#2F8BFF;width:64px;height:50px;padding:0;display:flex;align-items:center;justify-content:center}
 #bas svg{width:36px;height:36px;stroke-width:1.9}
 
 #voile{position:fixed;inset:0;background:#000a;display:none;z-index:4}
-#tiroir{position:fixed;top:0;bottom:0;left:0;width:82%;max-width:320px;background:#000;border-right:2px solid #F5B820;padding:14px;overflow-y:auto;transform:translateX(-105%);transition:transform .25s;z-index:5}
+#tiroir{position:fixed;top:0;bottom:0;left:0;width:82%;max-width:320px;background:#000;border-right:1px solid #3a3a3a;padding:14px;overflow-y:auto;transform:translateX(-105%);transition:transform .25s;z-index:5}
 .ouvert #tiroir{transform:none}
 .ouvert #voile{display:block}
-#tiroir h2{text-align:center;margin:0 0 12px;border-bottom:2px solid #F5B820;padding-bottom:10px;color:#F5B820}
-#tiroir button{display:block;width:100%;text-align:left;background:#121212;color:#fff;border:0;border-radius:24px;padding:12px 16px;margin-bottom:7px;font-size:18px}
-#tiroir button.actif{background:#F5B820;color:#000;font-weight:bold}
-#auteur{display:flex;align-items:center;gap:12px;border-top:2px solid #F5B820;padding-top:12px;font-weight:bold}
-#auteur img{width:60px;height:60px;border-radius:50%;object-fit:cover;border:3px solid #F5B820}
+#tiroir h2{text-align:center;margin:0 0 12px;border-bottom:1px solid #3a3a3a;padding-bottom:10px;color:#fff}
+#tiroir button{display:block;width:100%;text-align:left;background:#1a1a1a;color:#fff;border:0;border-radius:24px;padding:12px 16px;margin-bottom:7px;font-size:18px}
+#tiroir button.actif{background:#fff;color:#000;font-weight:bold}
+#auteur{display:flex;align-items:center;gap:12px;border-top:1px solid #3a3a3a;padding-top:12px;font-weight:bold}
+#auteur img{width:60px;height:60px;border-radius:50%;object-fit:cover;border:2px solid #3a3a3a}
 </style>
 </head>
 <body>
