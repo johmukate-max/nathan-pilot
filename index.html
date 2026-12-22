@@ -6,40 +6,68 @@
 <title>Nathan Pilot</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;height:100dvh;display:flex;flex-direction:column;font-family:sans-serif;background:#fff;color:#0F2A4A}
-header{background:#0F2A4A;color:#fff;padding:12px;border-bottom:4px solid #C9A227;display:flex;justify-content:space-between;align-items:center}
-h1{margin:0;font-size:20px}
-button{background:#C9A227;color:#0F2A4A;border:0;border-radius:20px;padding:10px 14px;font-weight:bold}
-#auteur{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px;border-bottom:1px solid #ddd;font-weight:bold;font-size:14px}
-#auteur img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:3px solid #C9A227}
-#fil{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
-.m{padding:10px 14px;border-radius:14px;max-width:85%;white-space:pre-wrap}
-.moi{align-self:flex-end;background:#0F2A4A;color:#fff}
-.ia{align-self:flex-start;background:#f3f1e8;border-left:4px solid #C9A227}
-footer{display:flex;gap:8px;padding:10px;border-top:1px solid #ddd}
-input{flex:1;min-width:0;padding:10px;border:2px solid #0F2A4A;border-radius:20px;font-size:16px}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#000;color:#fff;font-family:Roboto,sans-serif;overflow:hidden}
+button{font:inherit;cursor:pointer}
+header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:3px solid #F5B820;border-radius:0 0 50% 12%}
+h1{margin:0;font-size:23px;text-align:center}
+small{display:block;color:#FFC83D;font-style:italic;font-size:13px;font-weight:400}
+.ico{background:none;border:0;color:#F5B820;font-size:28px;width:44px;height:44px}
+.rond{background:#F5B820;color:#000;border:0;border-radius:50%;width:44px;height:44px;flex:none;font-size:22px;font-weight:bold}
+#fil{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:10px}
+#accueil{margin:auto 0;text-align:center}
+#accueil img{width:100%;max-height:38dvh;object-fit:contain}
+.paix{border:2px solid #F5B820;border-radius:26px;padding:14px;font-size:18px}
+.paix b{display:block;font-size:25px}
+.m{padding:10px 14px;border-radius:16px;max-width:88%;white-space:pre-wrap;line-height:1.5;flex:none}
+.moi{align-self:flex-end;background:#F5B820;color:#000}
+.ia{align-self:flex-start;border:1px solid #F5B820}
+footer{display:flex;align-items:center;gap:6px;margin:10px;padding:5px;border:2px solid #F5B820;border-radius:30px}
+input{flex:1;min-width:0;background:none;border:0;border-left:2px solid #F5B820;color:#fff;font-size:16px;padding:10px}
+#voile{position:fixed;inset:0;background:#000a;display:none}
+nav{position:fixed;top:0;bottom:0;left:0;width:82%;max-width:320px;background:#000;border-right:2px solid #F5B820;padding:14px;overflow-y:auto;transform:translateX(-105%);transition:transform .25s}
+.ouvert nav{transform:none}
+.ouvert #voile{display:block}
+nav h2{text-align:center;margin:0 0 12px;border-bottom:2px solid #F5B820;padding-bottom:10px}
+nav button{display:block;width:100%;text-align:left;background:#121212;color:#fff;border:0;border-radius:24px;padding:12px 16px;margin-bottom:7px;font-size:17px}
+nav button.actif{background:#F5B820;color:#000;font-weight:bold}
+#auteur{display:flex;align-items:center;gap:12px;border-top:2px solid #F5B820;padding-top:12px;font-weight:bold}
+#auteur img{width:60px;height:60px;border-radius:50%;object-fit:cover;border:3px solid #F5B820}
 </style>
 </head>
 <body>
-<header><h1>Nathan Pilot</h1><button id="nouveau">Nouvelle conversation</button></header>
-<div id="auteur"><img src="IMG-20261217-WA0019.jpg" alt="Photo de Nathan Mukate"><span>Nathan Mukate · Fondateur</span></div>
+<header>
+<button class="ico" id="menu" aria-label="Menu">☰</button>
+<h1>Nathan Pilot<small>Votre assistant chrétien</small></h1>
+<button class="rond" id="nouveau" aria-label="Nouvelle conversation">+</button>
+</header>
 <div id="fil"></div>
-<footer><input id="saisie" placeholder="Écrivez votre question"><button id="envoyer">Envoyer</button></footer>
+<footer>
+<button class="ico" id="micro" aria-label="Parler">🎤</button>
+<input id="saisie" placeholder="Écrivez votre question…">
+<button class="rond" id="envoyer" aria-label="Envoyer">➤</button>
+</footer>
+<div id="voile"></div>
+<nav>
+<h2>✝️ Nathan Pilot<small>Votre assistant chrétien</small></h2>
+<button class="actif">🏠 Accueil</button>
+<button>💬 Conversations</button>
+<button>📖 Bible</button>
+<button>📅 Verset du jour</button>
+<button>🙏 Prières</button>
+<button>⭐ Favoris</button>
+<button>⚙️ Paramètres</button>
+<div id="auteur"><img src="IMG-20261217-WA0019.jpg" alt="Nathan Mukate"><div>Nathan Mukate<small>Fondateur</small></div></div>
+</nav>
 <script>
 const RELAIS = "https://nathan-pilot.johmukate.workers.dev";
-const fil = document.getElementById("fil");
-const saisie = document.getElementById("saisie");
-const envoyer = document.getElementById("envoyer");
+const $ = id => document.getElementById(id);
+const fil = $("fil"), saisie = $("saisie"), envoyer = $("envoyer");
 let historique = [];
 
 function nettoyer(t) {
-  return t
-    .replace(/\*\*/g, "")
-    .replace(/^[ \t]*\*[ \t]+/gm, "• ")
-    .replace(/\*([^*\n]+)\*/g, "$1")
-    .replace(/^#+[ \t]*/gm, "");
+  return t.replace(/\*\*/g, "").replace(/^[ \t]*\*[ \t]+/gm, "• ")
+    .replace(/\*([^*\n]+)\*/g, "$1").replace(/^#+[ \t]*/gm, "");
 }
-
 function ajouter(texte, classe) {
   const d = document.createElement("div");
   d.className = "m " + classe;
@@ -48,17 +76,15 @@ function ajouter(texte, classe) {
   fil.scrollTop = fil.scrollHeight;
   return d;
 }
-
 function accueil() {
-  fil.textContent = "";
   historique = [];
-  ajouter("Paix à vous ! Je suis Nathan Pilot. Posez votre question.", "ia");
+  fil.innerHTML = '<div id="accueil"><img src="accueil.jpg" alt="" onerror="this.remove()"><div class="paix"><b>Paix à vous !</b>Comment puis-je vous aider ?</div></div>';
 }
-
 async function poser() {
   const question = saisie.value.trim();
   if (!question || envoyer.disabled) return;
   saisie.value = "";
+  if ($("accueil")) $("accueil").remove();
   ajouter(question, "moi");
   envoyer.disabled = true;
   const bulle = ajouter("Je réfléchis…", "ia");
@@ -83,7 +109,24 @@ async function poser() {
 
 envoyer.onclick = poser;
 saisie.onkeydown = e => { if (e.key === "Enter") poser(); };
-document.getElementById("nouveau").onclick = accueil;
+$("nouveau").onclick = accueil;
+$("menu").onclick = () => document.body.classList.add("ouvert");
+const fermer = () => document.body.classList.remove("ouvert");
+$("voile").onclick = fermer;
+document.querySelectorAll("nav button").forEach((b, i) => b.onclick = () => {
+  fermer();
+  if (i === 0) accueil();
+  else alert("Cette page arrive bientôt.");
+});
+$("micro").onclick = () => {
+  const Voix = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Voix) return alert("Le micro ne marche pas sur ce navigateur.");
+  const v = new Voix();
+  v.lang = "fr-FR";
+  v.onresult = e => saisie.value = e.results[0][0].transcript;
+  v.onerror = () => alert("Je n'ai pas entendu. Autorisez le micro et réessayez.");
+  v.start();
+};
 accueil();
 </script>
 </body>
