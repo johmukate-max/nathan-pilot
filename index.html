@@ -118,6 +118,7 @@ const RELAIS = "https://nathan-pilot.johmukate.workers.dev";
 const CLE = "nathan-pilot-conversations";
 const CLE_FAV = "nathan-pilot-favoris";
 const CLE_TAILLE = "nathan-pilot-taille";
+const CLE_MEM = "nathan-pilot-memoire";
 const $ = id => document.getElementById(id);
 const fil = $("fil"), saisie = $("saisie"), envoyer = $("envoyer"), micro = $("micro"), rapides = $("rapides");
 
@@ -127,6 +128,8 @@ let favoris = [];
 try { favoris = JSON.parse(localStorage.getItem(CLE_FAV) || "[]"); } catch (e) { favoris = []; }
 let taille = "normal";
 try { taille = localStorage.getItem(CLE_TAILLE) || "normal"; } catch (e) { taille = "normal"; }
+let memoireActive = false;
+try { memoireActive = localStorage.getItem(CLE_MEM) === "on"; } catch (e) { memoireActive = false; }
 let courante = null;
 
 function sauver() {
@@ -140,6 +143,19 @@ function appliquerTaille(t) {
   document.body.classList.remove("petit", "normal", "grand");
   document.body.classList.add(t);
   try { localStorage.setItem(CLE_TAILLE, t); } catch (e) {}
+}
+function changerMemoire() {
+  memoireActive = !memoireActive;
+  try { localStorage.setItem(CLE_MEM, memoireActive ? "on" : "off"); } catch (e) {}
+}
+function resumeMemoire() {
+  if (!memoireActive) return "";
+  const autres = conversations.filter(c => c !== courante && c.messages && c.messages.length).slice(-3);
+  if (!autres.length) return "";
+  return autres.map(c => {
+    const premiere = (c.messages.find(m => m.role === "user") || {}).content || "";
+    return "- Sujet : " + (c.titre || "Conversation") + ". Question : " + premiere.slice(0, 200);
+  }).join("\n");
 }
 function nettoyer(t) {
   return t.replace(/\*\*/g, "").replace(/^[ \t]*\*[ \t]+/gm, "• ")
@@ -268,6 +284,10 @@ function listeParametres() {
     '<button class="bouton-choix" data-t="normal">Normal</button>' +
     '<button class="bouton-choix" data-t="grand">Grand</button>' +
     '</div></div>' +
+    '<div class="carte"><div class="q">Mémoire</div>' +
+    '<div class="r">Quand la mémoire est allumée, l\'IA peut reprendre le sujet de vos 3 dernières conversations gardées sur ce téléphone. Un résumé court est envoyé à chaque question.</div>' +
+    '<button class="bouton-danger" id="memoire">' + (memoireActive ? "Mémoire : allumée (toucher pour éteindre)" : "Mémoire : éteinte (toucher pour allumer)") + '</button>' +
+    '</div>' +
     '<div class="carte"><div class="q">Mes données</div>' +
     '<button class="bouton-danger" id="effacer">Effacer mes conversations et mes favoris</button>' +
     '</div>' +
@@ -279,6 +299,7 @@ function listeParametres() {
     if (b.dataset.t === taille) b.classList.add("actif");
     b.onclick = () => { appliquerTaille(b.dataset.t); listeParametres(); };
   });
+  $("memoire").onclick = () => { changerMemoire(); listeParametres(); };
   $("effacer").onclick = () => {
     if (!confirm("Effacer toutes vos conversations et tous vos favoris ? Cette action est définitive.")) return;
     conversations = [];
@@ -331,7 +352,7 @@ async function poser() {
     const r = await fetch(RELAIS, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: c.messages })
+      body: JSON.stringify({ messages: c.messages, memoire: resumeMemoire() })
     });
     const data = await r.json();
     if (!r.ok || !data.reponse) throw new Error();
