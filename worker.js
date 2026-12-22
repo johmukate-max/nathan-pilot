@@ -18,11 +18,14 @@ export default {
       return repondre({ erreur: "Accès refusé" }, 403);
 
     try {
-      const { messages } = await request.json();
+      const { messages, memoire } = await request.json();
       const bio = env.BIOGRAPHIE || "";
-      const consigne = bio
+      let consigne = bio
         ? CONSIGNE_BASE + "\n\nBiographie de Nathan Mukate. Donne-la seulement si on te la demande :\n" + bio
         : CONSIGNE_BASE;
+      if (typeof memoire === "string" && memoire.trim()) {
+        consigne += "\n\nRésumé de conversations précédentes de l'utilisateur. Utilise-le seulement si cela aide la réponse, sans le répéter en entier :\n" + memoire.slice(0, 1500);
+      }
       const suite = messages.slice(-9).map(m => ({
         role: m.role === "assistant" ? "assistant" : "user",
         content: String(m.content).slice(0, 2000)
