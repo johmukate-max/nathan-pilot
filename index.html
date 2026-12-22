@@ -23,7 +23,7 @@ input{flex:1;min-width:0;padding:10px;border:2px solid #0F2A4A;border-radius:20p
 <div id="fil"></div>
 <footer><input id="saisie" placeholder="Écrivez votre question"><button id="envoyer">Envoyer</button></footer>
 <script>
-const RELAIS = "";
+const RELAIS = "https://nathan-pilot.johmukate.workers.dev";
 const fil = document.getElementById("fil");
 const saisie = document.getElementById("saisie");
 const envoyer = document.getElementById("envoyer");
@@ -49,10 +49,6 @@ async function poser() {
   if (!question || envoyer.disabled) return;
   saisie.value = "";
   ajouter(question, "moi");
-  if (!RELAIS) {
-    ajouter("L'intelligence artificielle n'est pas encore branchée.", "ia");
-    return;
-  }
   envoyer.disabled = true;
   const bulle = ajouter("Je réfléchis…", "ia");
   const conversation = historique;
