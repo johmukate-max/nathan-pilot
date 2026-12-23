@@ -2,5 +2,8 @@
   "name": "nathan-pilot",
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
-  "ai": { "binding": "AI" }
+  "ai": { "binding": "AI" },
+  "kv_namespaces": [
+    { "binding": "VIDEOS", "id": "ebbad5216797427ba332260fb3dff5c5" }
+  ]
 }
