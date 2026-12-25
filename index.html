@@ -44,6 +44,48 @@ h1{margin:0;flex:1;text-align:center;color:#fff;font-size:24px}
 .bouton-choix{flex:1;background:#1a1a1a;color:#fff;border:1px solid #3a3a3a;border-radius:16px;padding:12px 8px;font-size:17px}
 .bouton-choix.actif{background:#fff;color:#000;font-weight:bold}
 .bouton-danger{margin-top:8px;width:100%;background:#1a1a1a;color:#fff;border:1px solid #3a3a3a;border-radius:16px;padding:12px;font-size:17px}
+.bouton-principal{margin-top:10px;width:100%;background:#fff;color:#000;border:0;border-radius:16px;padding:14px;font-size:18px;font-weight:bold}
+.bouton-petit{background:#fff;color:#000;border:0;border-radius:16px;padding:12px 16px;font-weight:bold;font-size:18px;flex:none}
+.champ{width:100%;background:#1a1a1a;color:#fff;border:1px solid #3a3a3a;border-radius:16px;padding:14px;font-size:18px;margin-top:8px;outline:none;font-family:inherit}
+.champ::placeholder{color:#8a8a8a}
+textarea.champ{resize:vertical}
+
+.pil-haut{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pil-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.stat{background:#1f1f1f;border:1px solid #3a3a3a;border-radius:18px;padding:12px 6px;text-align:center}
+.stat b{display:block;font-size:30px}
+.stat span{color:#bdbdbd;font-size:15px}
+.btn-bleu{width:100%;background:#2F8BFF;color:#fff;border:0;border-radius:16px;padding:14px;font-size:18px;font-weight:bold;margin-top:12px}
+.btn-gris{width:100%;background:#1a1a1a;color:#fff;border:1px solid #3a3a3a;border-radius:16px;padding:12px;font-size:16px;margin-top:8px}
+.label{color:#bdbdbd;font-size:15px;margin-top:10px}
+.info-bleue{border:1px solid #2F8BFF;border-radius:18px;padding:14px;margin-top:12px;color:#ddd;line-height:1.5;background:#101820}
+.info-bleue b{color:#2F8BFF;display:block;margin-bottom:4px;font-size:18px}
+.badge{display:inline-block;border-radius:14px;padding:4px 10px;font-size:14px;white-space:nowrap;border:1px solid #8a8a8a;color:#fff;flex:none}
+.b-afaire{border-color:#8a8a8a}
+.b-attente{border-style:dashed}
+.b-cours{background:#2F8BFF;border-color:#2F8BFF}
+.b-fini{background:#fff;color:#000;border-color:#fff}
+.b-retard{background:#d93025;border-color:#d93025}
+.mis-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.mis-titre{font-weight:bold;font-size:18px;word-break:break-word}
+.mis-date{color:#bdbdbd;font-size:15px;margin-top:6px;line-height:1.5}
+.mis-desc{color:#ddd;margin-top:8px;white-space:pre-wrap;line-height:1.5}
+.mis-select{width:100%;background:#1a1a1a;color:#fff;border:1px solid #3a3a3a;border-radius:12px;padding:10px;font-size:16px;margin-top:4px}
+.mis-acts{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px}
+.mis-acts button{background:none;border:0;color:#2F8BFF;font-size:16px;padding:0}
+.mis-acts .danger{color:#ff6b6b}
+.segment{display:flex;gap:6px;margin:8px 0}
+.segment button{flex:1;background:#1a1a1a;color:#fff;border:1px solid #3a3a3a;border-radius:14px;padding:10px;font-size:16px}
+.segment button.actif{background:#2F8BFF;border-color:#2F8BFF;font-weight:bold}
+.jour-titre{color:#fff;font-weight:bold;font-size:17px;margin-top:14px;text-align:left}
+.connect{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:#1f1f1f;border:1px solid #3a3a3a;border-radius:18px;padding:12px;margin-bottom:10px}
+.connect .ic{width:44px;height:44px;border-radius:50%;border:2px solid #2F8BFF;color:#2F8BFF;display:flex;align-items:center;justify-content:center;font-weight:bold;flex:none;font-size:15px}
+.connect .txt{flex:1;min-width:0}
+.connect .txt b{display:block;font-size:18px}
+.connect .txt span{color:#bdbdbd;font-size:15px}
+.pill{border:1px solid #8a8a8a;border-radius:20px;padding:6px 10px;font-size:13px;white-space:nowrap;color:#fff}
+.connect .voir{background:none;border:0;color:#2F8BFF;font-size:16px;padding:0}
+.connect .detail{width:100%;display:none;color:#ddd;font-size:16px;line-height:1.5;border-top:1px solid #3a3a3a;padding-top:8px}
 
 #rapides{display:flex;justify-content:space-around;padding:12px 18px 8px}
 .rapide{width:66px;height:66px;border-radius:18px;border:2px solid #1f5fb4;background:#03080f;color:#2F8BFF;display:flex;align-items:center;justify-content:center;padding:0}
@@ -69,8 +111,7 @@ input::placeholder{color:#8a8a8a}
 #tiroir button.actif{background:#fff;color:#000;font-weight:bold}
 #auteur{display:flex;align-items:center;gap:12px;border-top:1px solid #3a3a3a;padding-top:12px;font-weight:bold}
 #auteur img{width:60px;height:60px;border-radius:50%;object-fit:cover;border:2px solid #3a3a3a}
-</style>
-</head>
+                  </style></head>
 <body>
 <header>
 <div class="logo">NP</div>
@@ -106,38 +147,92 @@ input::placeholder{color:#8a8a8a}
 <h2>✝️ Nathan Pilot<small>Votre assistant chrétien</small></h2>
 <button class="actif">🏠 Accueil</button>
 <button>💬 Conversations</button>
-<button>📖 Bible</button>
+<button>🗓️ Pilotage</button>
+<button>🔗 Connecteurs</button>
+<button>🧰 Outils simples</button>
 <button>📅 Verset du jour</button>
-<button>🙏 Prières</button>
 <button>⭐ Favoris</button>
 <button>⚙️ Paramètres</button>
 <div id="auteur"><img src="IMG-20261217-WA0019.jpg" alt="Nathan Mukate"><div>Nathan Mukate<small>Fondateur</small></div></div>
-</aside>
-
-<script>
+</aside><script>
 const RELAIS = "https://nathan-pilot.johmukate.workers.dev";
 const CLE = "nathan-pilot-conversations";
 const CLE_FAV = "nathan-pilot-favoris";
 const CLE_TAILLE = "nathan-pilot-taille";
 const CLE_MEM = "nathan-pilot-memoire";
+const CLE_TACHES = "nathan-pilot-taches";
+const CLE_PIL = "nathan-pilot-pilotage";
 const $ = id => document.getElementById(id);
 const fil = $("fil"), saisie = $("saisie"), envoyer = $("envoyer"), micro = $("micro"), rapides = $("rapides");
+
+const CONNECTEURS = [
+  { nom: "Facebook", icone: "f", desc: "Publier et partager vos contenus", note: "Il faut un accès développeur Meta et une autorisation officielle de publication." },
+  { nom: "YouTube", icone: "▶", desc: "Publier vos vidéos", note: "Il faut un projet officiel YouTube Data et l'autorisation d'envoyer des vidéos." },
+  { nom: "Instagram", icone: "IG", desc: "Partager vos photos et vidéos", note: "Il faut un compte professionnel et un accès développeur Meta." },
+  { nom: "TikTok", icone: "TT", desc: "Créer et partager du contenu", note: "Il faut un compte développeur TikTok et l'approbation de son API de publication." },
+  { nom: "WhatsApp", icone: "WA", desc: "Partager des messages", note: "Pour l'instant, seul le partage manuel est prévu. Les envois automatiques sont strictement encadrés." },
+  { nom: "Telegram", icone: "TG", desc: "Partager des messages", note: "Pour l'instant, seul le partage manuel est prévu. Les envois automatiques demandent un bot officiel." }
+];
 
 let conversations = [];
 try { conversations = JSON.parse(localStorage.getItem(CLE) || "[]"); } catch (e) { conversations = []; }
 let favoris = [];
 try { favoris = JSON.parse(localStorage.getItem(CLE_FAV) || "[]"); } catch (e) { favoris = []; }
+let taches = [];
+try { taches = JSON.parse(localStorage.getItem(CLE_TACHES) || "[]"); } catch (e) { taches = []; }
 let taille = "normal";
 try { taille = localStorage.getItem(CLE_TAILLE) || "normal"; } catch (e) { taille = "normal"; }
 let memoireActive = false;
 try { memoireActive = localStorage.getItem(CLE_MEM) === "on"; } catch (e) { memoireActive = false; }
 let courante = null;
+let minuteur = null;
+let editId = null;
+let vue = "liste";
+let periode = "Jour";
+
+function chargerMissions() {
+  let liste = [];
+  try { liste = JSON.parse(localStorage.getItem(CLE_PIL) || "[]"); } catch (e) { liste = []; }
+  return liste.map(m => {
+    const r = {
+      id: m.id || Date.now() + Math.random(),
+      titre: m.titre || "Sans titre",
+      description: m.description || "",
+      date: "",
+      heure: m.heure || "",
+      categorie: m.categorie || "Autre",
+      priorite: m.priorite || "Normale",
+      statut: m.statut || (m.fait ? "Terminée" : "À faire"),
+      rappele: !!m.rappele
+    };
+    if (m.date) {
+      if (m.date.indexOf("T") > -1) {
+        const p = m.date.split("T");
+        r.date = p[0];
+        r.heure = (p[1] || "").slice(0, 5);
+      } else {
+        r.date = m.date;
+      }
+    }
+    return r;
+  });
+}
+let missions = chargerMissions();
 
 function sauver() {
   try { localStorage.setItem(CLE, JSON.stringify(conversations)); } catch (e) {}
 }
 function sauverFav() {
   try { localStorage.setItem(CLE_FAV, JSON.stringify(favoris)); } catch (e) {}
+}
+function sauverTaches() {
+  try { localStorage.setItem(CLE_TACHES, JSON.stringify(taches)); } catch (e) {}
+}
+function sauverMissions() {
+  try { localStorage.setItem(CLE_PIL, JSON.stringify(missions)); } catch (e) {}
+}
+function afficherPied(v) {
+  document.querySelector("footer").style.display = v ? "flex" : "none";
 }
 function appliquerTaille(t) {
   taille = t;
@@ -194,6 +289,7 @@ function fichierBientot() {
   alert("Joindre un fichier : cette fonction arrive bientôt. Pour l'instant, l'IA lit seulement votre texte.");
 }
 function accueil() {
+  afficherPied(true);
   courante = null;
   fil.innerHTML = '<div id="accueil"><img src="accueil.jpg" alt="" onerror="this.remove()"><div class="bienvenue"><b>Bonjour !</b><span>Comment puis-je vous aider ?</span></div></div>';
   rapides.style.display = "flex";
@@ -201,6 +297,7 @@ function accueil() {
   majBoutons();
 }
 function afficherConv(c) {
+  afficherPied(true);
   fil.innerHTML = "";
   rapides.style.display = "none";
   let dernier = "";
@@ -220,6 +317,7 @@ function ouvrir(id) {
   else accueil();
 }
 function listeConversations() {
+  afficherPied(true);
   fil.innerHTML = '<div class="titre-page">Mes conversations</div>';
   rapides.style.display = "none";
   if (!conversations.length) {
@@ -249,6 +347,7 @@ function listeConversations() {
   });
 }
 function listeFavoris() {
+  afficherPied(true);
   fil.innerHTML = '<div class="titre-page">Mes favoris</div>';
   rapides.style.display = "none";
   if (!favoris.length) {
@@ -276,8 +375,454 @@ function listeFavoris() {
     carte.append(q, r, suppr);
     fil.appendChild(carte);
   });
+}/* ---------- PILOTAGE ---------- */
+function pad(n) { return n < 10 ? "0" + n : "" + n; }
+function ymd(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function dateFin(m) {
+  if (!m.date) return null;
+  return new Date(m.date + "T" + (m.heure || "23:59") + ":00");
 }
+function enRetard(m) {
+  if (m.statut === "Terminée" || m.statut === "Échec") return false;
+  const d = dateFin(m);
+  return !!d && d < new Date();
+}
+function statutAffiche(m) {
+  return enRetard(m) ? "En retard" : m.statut;
+}
+function classeBadge(s) {
+  const c = { "À faire": "b-afaire", "En attente": "b-attente", "En cours": "b-cours", "Terminée": "b-fini", "En retard": "b-retard", "Échec": "b-retard" };
+  return c[s] || "b-afaire";
+}
+function formaterDate(m) {
+  if (!m.date) return "Sans date";
+  const p = m.date.split("-");
+  return p[2] + "/" + p[1] + "/" + p[0] + (m.heure ? " à " + m.heure : "");
+}
+function formaterJour(date) {
+  const p = date.split("-");
+  return p[2] + "/" + p[1] + "/" + p[0];
+}
+function cleTri(m) {
+  return (m.date || "9999-99-99") + " " + (m.heure || "99:99");
+}
+function chiffres() {
+  return {
+    aFaire: missions.filter(m => !enRetard(m) && (m.statut === "À faire" || m.statut === "En attente" || m.statut === "En cours")).length,
+    terminees: missions.filter(m => m.statut === "Terminée").length,
+    retard: missions.filter(m => enRetard(m)).length
+  };
+}
+function afficherStats() {
+  const c = chiffres();
+  $("pil-stats").innerHTML =
+    '<div class="stat"><b>' + pad(c.aFaire) + '</b><span>À faire</span></div>' +
+    '<div class="stat"><b>' + pad(c.terminees) + '</b><span>Terminées</span></div>' +
+    '<div class="stat"><b>' + pad(c.retard) + '</b><span>En retard</span></div>';
+}
+function viderFormulaire() {
+  editId = null;
+  $("pil-titre").value = "";
+  $("pil-desc").value = "";
+  $("pil-date").value = "";
+  $("pil-heure").value = "";
+  $("pil-cat").value = "Autre";
+  $("pil-prio").value = "Normale";
+  $("pil-form-titre").textContent = "Nouvelle mission";
+  $("pil-save").textContent = "Enregistrer la mission";
+  $("pil-annuler").style.display = "none";
+}
+function remplirFormulaire(m) {
+  editId = m.id;
+  $("pil-titre").value = m.titre;
+  $("pil-desc").value = m.description || "";
+  $("pil-date").value = m.date || "";
+  $("pil-heure").value = m.heure || "";
+  $("pil-cat").value = m.categorie;
+  $("pil-prio").value = m.priorite;
+  $("pil-form-titre").textContent = "Modifier la mission";
+  $("pil-save").textContent = "Enregistrer les modifications";
+  $("pil-annuler").style.display = "block";
+  vue = "liste";
+  afficherContenu();
+  fil.scrollTop = 0;
+  }function enregistrerMission() {
+  const titre = $("pil-titre").value.trim();
+  if (!titre) return alert("Écrivez le titre de la mission.");
+  const date = $("pil-date").value;
+  if (!date) return alert("Choisissez la date prévue.");
+  const data = {
+    titre: titre,
+    description: $("pil-desc").value.trim(),
+    date: date,
+    heure: $("pil-heure").value,
+    categorie: $("pil-cat").value,
+    priorite: $("pil-prio").value
+  };
+  if (editId !== null) {
+    const m = missions.find(x => x.id === editId);
+    if (m) {
+      const ancienneDate = m.date + m.heure;
+      Object.assign(m, data);
+      if (ancienneDate !== m.date + m.heure) m.rappele = false;
+    }
+  } else {
+    missions.push(Object.assign({ id: Date.now(), statut: "À faire", rappele: false }, data));
+  }
+  sauverMissions();
+  viderFormulaire();
+  afficherContenu();
+}
+function listeFiltree() {
+  const q = ($("pil-recherche").value || "").trim().toLowerCase();
+  const f = $("pil-filtre").value;
+  const l = missions.filter(m => {
+    const texte = (m.titre + " " + (m.description || "")).toLowerCase();
+    if (q && texte.indexOf(q) === -1) return false;
+    if (f !== "Tous" && statutAffiche(m) !== f) return false;
+    return true;
+  });
+  l.sort((a, b) => {
+    const fa = a.statut === "Terminée" ? 1 : 0;
+    const fb = b.statut === "Terminée" ? 1 : 0;
+    if (fa !== fb) return fa - fb;
+    const ka = cleTri(a), kb = cleTri(b);
+    return ka < kb ? -1 : ka > kb ? 1 : 0;
+  });
+  return l;
+}
+function carteMission(m) {
+  const carte = document.createElement("div");
+  carte.className = "carte";
+  const top = document.createElement("div");
+  top.className = "mis-top";
+  const t = document.createElement("div");
+  t.className = "mis-titre";
+  t.textContent = m.titre;
+  const b = document.createElement("span");
+  b.className = "badge " + classeBadge(statutAffiche(m));
+  b.textContent = statutAffiche(m);
+  top.append(t, b);
+  const d = document.createElement("div");
+  d.className = "mis-date";
+  d.textContent = formaterDate(m) + " · " + m.categorie + (m.priorite === "Haute" ? " · Priorité haute" : "");
+  const desc = document.createElement("div");
+  desc.className = "mis-desc";
+  desc.textContent = m.description;
+  desc.style.display = "none";
+  const lab = document.createElement("div");
+  lab.className = "label";
+  lab.textContent = "Statut";
+  const sel = document.createElement("select");
+  sel.className = "mis-select";
+  ["À faire", "En attente", "En cours", "Terminée", "Échec"].forEach(s => {
+    const o = document.createElement("option");
+    o.value = s;
+    o.textContent = s;
+    if (s === m.statut) o.selected = true;
+    sel.appendChild(o);
+  });
+  sel.onchange = () => {
+    m.statut = sel.value;
+    sauverMissions();
+    afficherContenu();
+  };
+  const acts = document.createElement("div");
+  acts.className = "mis-acts";
+  const bDet = document.createElement("button");
+  bDet.textContent = "Détails";
+  bDet.onclick = () => {
+    const ouvert = desc.style.display === "block";
+    desc.style.display = ouvert ? "none" : "block";
+    desc.textContent = ouvert ? m.description : (m.description || "Aucune description.");
+    bDet.textContent = ouvert ? "Détails" : "Masquer";
+  };
+  const bMod = document.createElement("button");
+  bMod.textContent = "Modifier ou reprogrammer";
+  bMod.onclick = () => remplirFormulaire(m);
+  const bSup = document.createElement("button");
+  bSup.className = "danger";
+  bSup.textContent = "Supprimer";
+  bSup.onclick = () => {
+    if (!confirm("Supprimer cette mission ?")) return;
+    missions = missions.filter(x => x !== m);
+    sauverMissions();
+    afficherContenu();
+  };
+  acts.append(bDet, bMod, bSup);
+  carte.append(top, d, desc, lab, sel, acts);
+  return carte;
+}
+function afficherListe() {
+  const box = $("pil-contenu");
+  box.innerHTML = "";
+  if (!missions.length) {
+    box.innerHTML = '<div class="vide">Aucune mission pour l\'instant. Ajoutez votre première mission ci-dessus.</div>';
+    return;
+  }
+  const l = listeFiltree();
+  if (!l.length) {
+    box.innerHTML = '<div class="vide">Aucune mission ne correspond à votre recherche.</div>';
+    return;
+  }
+  l.forEach(m => box.appendChild(carteMission(m)));
+}
+function afficherCalendrier() {
+  const box = $("pil-contenu");
+  box.innerHTML = "";
+  const seg = document.createElement("div");
+  seg.className = "segment";
+  ["Jour", "Semaine", "Mois"].forEach(p => {
+    const b = document.createElement("button");
+    b.textContent = p;
+    if (p === periode) b.className = "actif";
+    b.onclick = () => { periode = p; afficherContenu(); };
+    seg.appendChild(b);
+  });
+  box.appendChild(seg);
+  const aujourd = new Date();
+  const aujS = ymd(aujourd);
+  const finS = ymd(new Date(aujourd.getTime() + 6 * 86400000));
+  const moisS = aujS.slice(0, 7);
+  let l = missions.filter(m => m.date);
+  if (periode === "Jour") l = l.filter(m => m.date === aujS);
+  else if (periode === "Semaine") l = l.filter(m => m.date >= aujS && m.date <= finS);
+  else l = l.filter(m => m.date.slice(0, 7) === moisS);
+  l.sort((a, b) => {
+    const ka = cleTri(a), kb = cleTri(b);
+    return ka < kb ? -1 : ka > kb ? 1 : 0;
+  });
+  if (!l.length) {
+    box.insertAdjacentHTML("beforeend", '<div class="vide">Aucune mission sur cette période.</div>');
+    return;
+  }
+  let jour = "";
+  l.forEach(m => {
+    if (m.date !== jour) {
+      jour = m.date;
+      const h = document.createElement("div");
+      h.className = "jour-titre";
+      h.textContent = formaterJour(m.date);
+      box.appendChild(h);
+    }
+    const ligne = document.createElement("div");
+    ligne.className = "carte";
+    ligne.style.marginTop = "8px";
+    const top = document.createElement("div");
+    top.className = "mis-top";
+    const t = document.createElement("div");
+    t.className = "mis-titre";
+    t.textContent = (m.heure ? m.heure + "  " : "") + m.titre;
+    const b = document.createElement("span");
+    b.className = "badge " + classeBadge(statutAffiche(m));
+    b.textContent = statutAffiche(m);
+    top.append(t, b);
+    ligne.appendChild(top);
+    box.appendChild(ligne);
+  });
+}
+function afficherContenu() {
+  afficherStats();
+  $("pil-cal").textContent = vue === "calendrier" ? "☰" : "📅";
+  if (vue === "calendrier") {
+    $("pil-form-carte").style.display = "none";
+    $("pil-outils").style.display = "none";
+    afficherCalendrier();
+  } else {
+    $("pil-form-carte").style.display = "block";
+    $("pil-outils").style.display = "block";
+    afficherListe();
+  }
+}
+function listePilotage() {
+  afficherPied(false);
+  rapides.style.display = "none";
+  vue = "liste";
+  fil.innerHTML =
+    '<div class="pil-haut"><div class="titre-page" style="margin:0;text-align:left">Pilotage</div><button class="bouton-petit" id="pil-cal" aria-label="Calendrier">📅</button></div>' +
+    '<div class="info-bleue" style="margin-top:0"><b>Organisez vos missions et accomplissez vos projets !</b></div>' +
+    '<div class="pil-stats" id="pil-stats"></div>' +
+    '<div class="carte" id="pil-form-carte">' +
+      '<div class="q" id="pil-form-titre">Nouvelle mission</div>' +
+      '<input class="champ" id="pil-titre" placeholder="Titre de la mission…" style="margin-top:0">' +
+      '<textarea class="champ" id="pil-desc" rows="2" placeholder="Description (facultatif)"></textarea>' +
+      '<div class="label">Date prévue</div><input class="champ" id="pil-date" type="date" style="margin-top:4px">' +
+      '<div class="label">Heure prévue (facultatif)</div><input class="champ" id="pil-heure" type="time" style="margin-top:4px">' +
+      '<div class="label">Catégorie</div><select class="champ" id="pil-cat" style="margin-top:4px"><option>Publication</option><option>Document</option><option>Chorale</option><option>Autre</option></select>' +
+      '<div class="label">Priorité</div><select class="champ" id="pil-prio" style="margin-top:4px"><option>Normale</option><option>Haute</option><option>Basse</option></select>' +
+      '<button class="btn-bleu" id="pil-save">Enregistrer la mission</button>' +
+      '<button class="btn-gris" id="pil-annuler" style="display:none">Annuler la modification</button>' +
+    '</div>' +
+    '<div id="pil-outils">' +
+      '<div class="titre-page" style="text-align:left;font-size:20px;margin-top:14px">Mes missions</div>' +
+      '<input class="champ" id="pil-recherche" placeholder="Rechercher une mission…" style="margin-top:0">' +
+      '<select class="champ" id="pil-filtre" style="margin-top:8px"><option>Tous</option><option>À faire</option><option>En attente</option><option>En cours</option><option>Terminée</option><option>En retard</option><option>Échec</option></select>' +
+    '</div>' +
+    '<div id="pil-contenu"></div>';
+  $("pil-save").onclick = enregistrerMission;
+  $("pil-annuler").onclick = viderFormulaire;
+  $("pil-recherche").oninput = afficherContenu;
+  $("pil-filtre").onchange = afficherContenu;
+  $("pil-cal").onclick = () => {
+    vue = vue === "liste" ? "calendrier" : "liste";
+    afficherContenu();
+  };
+  viderFormulaire();
+  afficherContenu();
+    }function verifierRappels() {
+  const maintenant = new Date();
+  let change = false;
+  missions.forEach(m => {
+    const d = dateFin(m);
+    if (!m.rappele && m.statut !== "Terminée" && m.statut !== "Échec" && d && d <= maintenant) {
+      m.rappele = true;
+      change = true;
+      alert("Rappel : " + m.titre);
+    }
+  });
+  if (change) {
+    sauverMissions();
+    if ($("pil-stats")) afficherContenu();
+  }
+}
+
+/* ---------- CONNECTEURS ---------- */
+function listeConnecteurs() {
+  afficherPied(false);
+  rapides.style.display = "none";
+  fil.innerHTML =
+    '<div class="titre-page">Connecteurs</div>' +
+    '<div class="info-bleue" style="margin-top:0"><b>Connectez vos services pour aller plus loin !</b>Activez les services selon vos besoins. Chaque connexion demande votre accord.</div>' +
+    '<div id="connect-liste" style="margin-top:12px"></div>' +
+    '<div class="info-bleue"><b>À savoir</b>Aucun connecteur n\'est activé pour le moment. Chaque publication sera confirmée avant envoi.</div>';
+  const box = $("connect-liste");
+  CONNECTEURS.forEach(c => {
+    const carte = document.createElement("div");
+    carte.className = "connect";
+    const ic = document.createElement("div");
+    ic.className = "ic";
+    ic.textContent = c.icone;
+    const txt = document.createElement("div");
+    txt.className = "txt";
+    const nom = document.createElement("b");
+    nom.textContent = c.nom;
+    const sous = document.createElement("span");
+    sous.textContent = c.desc;
+    txt.append(nom, sous);
+    const pill = document.createElement("span");
+    pill.className = "pill";
+    pill.textContent = "Pas encore branché";
+    const voir = document.createElement("button");
+    voir.className = "voir";
+    voir.textContent = "Détails ›";
+    const detail = document.createElement("div");
+    detail.className = "detail";
+    detail.textContent = c.note + " Aucune connexion n'est faite pour l'instant. Pour brancher ce service, vous devrez d'abord créer un accès officiel sur son site, puis me le dire ici. Je ne vous demanderai jamais votre mot de passe.";
+    voir.onclick = () => {
+      const ouvert = detail.style.display === "block";
+      detail.style.display = ouvert ? "none" : "block";
+      voir.textContent = ouvert ? "Détails ›" : "Masquer ‹";
+    };
+    carte.append(ic, txt, pill, voir, detail);
+    box.appendChild(carte);
+  });
+  }/* ---------- OUTILS SIMPLES ---------- */
+function afficherTaches() {
+  const box = $("taches");
+  box.innerHTML = "";
+  if (!taches.length) {
+    box.innerHTML = '<div class="vide" style="margin-top:12px">Aucune chose à faire pour l\'instant.</div>';
+    return;
+  }
+  taches.forEach(t => {
+    const l = document.createElement("div");
+    l.className = "ligne";
+    l.style.marginTop = "8px";
+    const b = document.createElement("button");
+    b.className = "titre";
+    b.textContent = (t.fait ? "☑ " : "☐ ") + t.texte;
+    b.style.textDecoration = t.fait ? "line-through" : "none";
+    b.onclick = () => { t.fait = !t.fait; sauverTaches(); afficherTaches(); };
+    const s = document.createElement("button");
+    s.className = "suppr";
+    s.textContent = "✕";
+    s.setAttribute("aria-label", "Supprimer");
+    s.onclick = () => { taches = taches.filter(x => x !== t); sauverTaches(); afficherTaches(); };
+    l.append(b, s);
+    box.appendChild(l);
+  });
+}
+function listeOutils() {
+  afficherPied(false);
+  rapides.style.display = "none";
+  fil.innerHTML =
+    '<div class="titre-page">Outils simples</div>' +
+    '<div class="carte"><div class="q">Calculatrice</div>' +
+    '<input class="champ" id="calc-in" placeholder="Ex : 12 + 8 x 3" style="margin-top:0">' +
+    '<button class="bouton-principal" id="calc-btn">Calculer</button>' +
+    '<div class="r" id="calc-out" style="margin-top:10px"></div></div>' +
+    '<div class="carte"><div class="q">Minuteur</div>' +
+    '<input class="champ" id="min-in" type="number" min="1" placeholder="Nombre de minutes" style="margin-top:0">' +
+    '<button class="bouton-principal" id="min-btn">Démarrer</button>' +
+    '<div class="r" id="min-out" style="margin-top:10px"></div></div>' +
+    '<div class="carte"><div class="q">Liste de choses à faire</div>' +
+    '<div class="ligne"><input class="champ" id="tache-in" placeholder="Ajouter une chose à faire" style="margin-top:0">' +
+    '<button class="bouton-petit" id="tache-btn">Ajouter</button></div>' +
+    '<div id="taches"></div></div>';
+  $("calc-btn").onclick = () => {
+    const e = $("calc-in").value.trim();
+    const out = $("calc-out");
+    if (!e) return;
+    if (!/^[0-9+\-*\/(). x×÷,]+$/.test(e)) {
+      out.textContent = "Utilisez seulement des chiffres et les signes + - * / ( ).";
+      return;
+    }
+    const expr = e.replace(/[x×]/g, "*").replace(/÷/g, "/").replace(/,/g, ".");
+    try {
+      const res = Function('"use strict"; return (' + expr + ');')();
+      out.textContent = "Résultat : " + res;
+    } catch (err) {
+      out.textContent = "Calcul impossible. Vérifiez l'écriture.";
+    }
+  };
+  $("min-btn").onclick = () => {
+    const m = parseFloat($("min-in").value);
+    const out = $("min-out");
+    if (!m || m <= 0) { out.textContent = "Écrivez un nombre de minutes."; return; }
+    if (minuteur) clearInterval(minuteur);
+    let reste = Math.round(m * 60);
+    const aff = () => {
+      const mm = Math.floor(reste / 60);
+      const ss = String(reste % 60).padStart(2, "0");
+      out.textContent = "Temps restant : " + mm + " min " + ss + " s";
+    };
+    aff();
+    minuteur = setInterval(() => {
+      reste--;
+      if (reste <= 0) {
+        clearInterval(minuteur);
+        minuteur = null;
+        out.textContent = "Temps écoulé !";
+        alert("Le minuteur est terminé.");
+        return;
+      }
+      aff();
+    }, 1000);
+  };
+  $("tache-btn").onclick = () => {
+    const t = $("tache-in").value.trim();
+    if (!t) return;
+    taches.push({ id: Date.now(), texte: t, fait: false });
+    $("tache-in").value = "";
+    sauverTaches();
+    afficherTaches();
+  };
+  afficherTaches();
+}
+
+/* ---------- PARAMÈTRES ---------- */
 function listeParametres() {
+  afficherPied(true);
   fil.innerHTML =
     '<div class="titre-page">Paramètres</div>' +
     '<div class="carte"><div class="q">Taille des écritures</div><div class="choix">' +
@@ -311,7 +856,7 @@ function listeParametres() {
     listeParametres();
     alert("Conversations et favoris effacés.");
   };
-}
+      }/* ---------- IA ---------- */
 async function titrer(c, question, reponse) {
   try {
     const r = await fetch(RELAIS, {
@@ -373,6 +918,7 @@ async function poser() {
   envoyer.disabled = false;
 }
 
+/* ---------- ÉVÉNEMENTS ---------- */
 appliquerTaille(taille);
 envoyer.onclick = poser;
 saisie.onkeydown = e => { if (e.key === "Enter") poser(); };
@@ -381,17 +927,17 @@ $("nouveau").onclick = fichierBientot;
 $("menu").onclick = () => document.body.classList.add("ouvert");
 const fermer = () => document.body.classList.remove("ouvert");
 $("voile").onclick = fermer;
-const pages = [accueil, listeConversations, pageBientot, pageBientot, pageBientot, listeFavoris, listeParametres];
+const pages = [accueil, listeConversations, listePilotage, listeConnecteurs, listeOutils, pageBientot, listeFavoris, listeParametres];
 document.querySelectorAll("#tiroir button").forEach((b, i) => b.onclick = () => {
   fermer();
   pages[i]();
 });
 $("b1").onclick = () => { if (courante) afficherConv(courante); else accueil(); };
-$("b2").onclick = pageBientot;
+$("b2").onclick = listePilotage;
 $("b3").onclick = pageBientot;
 $("b4").onclick = pageBientot;
 $("r1").onclick = listeConversations;
-$("r2").onclick = pageBientot;
+$("r2").onclick = listePilotage;
 $("r3").onclick = pageBientot;
 $("r4").onclick = pageBientot;
 micro.onclick = () => {
@@ -404,6 +950,8 @@ micro.onclick = () => {
   v.start();
 };
 accueil();
-</script><script src="ajouts.js?v=17"></script>
+verifierRappels();
+setInterval(verifierRappels, 30000);
+</script>
 </body>
 </html>
