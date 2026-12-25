@@ -952,6 +952,123 @@ micro.onclick = () => {
 accueil();
 verifierRappels();
 setInterval(verifierRappels, 30000);
-</script>
+</script><script>
+/* ---------- EXPLORER ET STUDIO ---------- */
+function resultat() {
+  const d = document.createElement("div");
+  d.className = "r";
+  d.style.marginTop = "10px";
+  return d;
+}
+function bouton(texte) {
+  const b = document.createElement("button");
+  b.className = "bouton-principal";
+  b.textContent = texte;
+  return b;
+}
+function carteOutil(titre) {
+  const c = document.createElement("div");
+  c.className = "carte";
+  const q = document.createElement("div");
+  q.className = "q";
+  q.textContent = titre;
+  c.appendChild(q);
+  return c;
+}
+function champTexte(placeholder) {
+  const t = document.createElement("textarea");
+  t.className = "champ";
+  t.rows = 3;
+  t.placeholder = placeholder;
+  return t;
+}
+async function demanderIA(consigne, texte) {
+  const r = await fetch(RELAIS, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ messages: [{ role: "user", content: consigne + "\n\n" + texte }] })
+  });
+  const data = await r.json();
+  if (!r.ok || !data.reponse) throw new Error("vide");
+  return nettoyer(data.reponse);
+}
+function lancerIA(entree, b, sortie, consigne) {
+  const texte = entree.value.trim();
+  if (!texte) { alert("Écrivez d'abord votre texte."); return; }
+  if (texte.length > 2000) { alert("Texte trop long : 2000 caractères maximum."); return; }
+  b.disabled = true;
+  sortie.textContent = "Je réfléchis…";
+  demanderIA(consigne, texte)
+    .then(rep => { sortie.textContent = rep; })
+    .catch(() => { sortie.textContent = "Erreur de connexion. Réessayez."; })
+    .then(() => { b.disabled = false; });
+}
+function listeExplorer() {
+  afficherPied(false);
+  rapides.style.display = "none";
+  fil.innerHTML = '<div class="titre-page">Explorer</div>';
+
+  const c1 = carteOutil("Outils simples");
+  const o1 = bouton("Ouvrir");
+  o1.onclick = listeOutils;
+  c1.appendChild(o1);
+  fil.appendChild(c1);
+
+  const c2 = carteOutil("Traduction");
+  const t2 = champTexte("Écrivez le texte à traduire…");
+  const b2 = bouton("Traduire");
+  const r2 = resultat();
+  b2.onclick = () => lancerIA(t2, b2, r2, "Traduis ce texte. S'il est en français, traduis-le en anglais. Sinon, traduis-le en français. Réponds seulement avec la traduction.");
+  c2.append(t2, b2, r2);
+  fil.appendChild(c2);
+
+  const c3 = carteOutil("Idées créatives");
+  const t3 = champTexte("Écrivez le sujet…");
+  const b3x = bouton("Proposer des idées");
+  const r3 = resultat();
+  b3x.onclick = () => lancerIA(t3, b3x, r3, "Propose 5 idées courtes, en français, avec des mots simples, sur ce sujet. Présente-les en liste.");
+  c3.append(t3, b3x, r3);
+  fil.appendChild(c3);
+
+  const c4 = carteOutil("Verset du jour");
+  const b4x = bouton("Bientôt");
+  b4x.onclick = pageBientot;
+  c4.appendChild(b4x);
+  fil.appendChild(c4);
+}
+function listeStudio() {
+  afficherPied(false);
+  rapides.style.display = "none";
+  fil.innerHTML = '<div class="titre-page">Studio</div>';
+
+  const c1 = carteOutil("Rédiger un texte");
+  const sel = document.createElement("select");
+  sel.className = "champ";
+  ["Lettre", "Message court", "Annonce"].forEach(v => {
+    const o = document.createElement("option");
+    o.value = v;
+    o.textContent = v;
+    sel.appendChild(o);
+  });
+  const t1 = champTexte("Décrivez ce que vous voulez écrire…");
+  const b1 = bouton("Rédiger");
+  const r1 = resultat();
+  b1.onclick = () => lancerIA(t1, b1, r1, "Rédige en français, avec des mots simples, un texte de type : " + sel.value + ". Réponds seulement avec le texte, prêt à copier.");
+  c1.append(sel, t1, b1, r1);
+  fil.appendChild(c1);
+
+  const c2 = carteOutil("Résumer un texte");
+  const t2 = champTexte("Collez le texte à résumer…");
+  const b2 = bouton("Résumer");
+  const r2 = resultat();
+  b2.onclick = () => lancerIA(t2, b2, r2, "Résume ce texte en français, en 5 phrases au maximum, avec des mots simples.");
+  c2.append(t2, b2, r2);
+  fil.appendChild(c2);
+}
+$("b3").onclick = listeStudio;
+$("b4").onclick = listeExplorer;
+$("r3").onclick = listeStudio;
+$("r4").onclick = listeExplorer;
+  </script>
 </body>
 </html>
