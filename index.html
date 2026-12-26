@@ -1148,6 +1148,43 @@ saisie.onkeydown = e => { if (e.key === "Enter") poserAvecEtapes(); };
 .moi{background:rgba(255,255,255,.08);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.35);color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.35)}
   </style><style>
 .moi{background:rgba(16,92,52,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(70,190,120,.5);color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.35)}
-  </style>
+  </style><script>
+/* ---------- RETRAIT DU + ET PENSÉE DU JOUR ---------- */
+$("nouveau").style.display = "none";
+
+function penseeDuJour() {
+  afficherPied(false);
+  rapides.style.display = "none";
+  fil.innerHTML = '<div class="titre-page">Pensée du jour</div>';
+  const c = carteOutil("Votre pensée du jour");
+  const sortie = resultat();
+  sortie.textContent = "Touchez le bouton pour recevoir une pensée.";
+  const b = bouton("Donner une pensée");
+  b.onclick = () => {
+    b.disabled = true;
+    sortie.textContent = "Je réfléchis…";
+    demanderIA("Écris une courte pensée d'encouragement en français, en 2 phrases au maximum, avec des mots simples. Ne cite aucun verset, aucune référence biblique et aucun numéro de chapitre.", "Donne une pensée pour aujourd'hui.")
+      .then(rep => { sortie.textContent = rep; })
+      .catch(() => { sortie.textContent = "Erreur de connexion. Réessayez."; })
+      .then(() => { b.disabled = false; });
+  };
+  c.append(b, sortie);
+  fil.appendChild(c);
+}
+function listeExplorerV2() {
+  listeExplorer();
+  const cartes = fil.querySelectorAll(".carte");
+  const derniere = cartes[cartes.length - 1];
+  const nouvelle = carteOutil("Pensée du jour");
+  const b = bouton("Ouvrir");
+  b.onclick = penseeDuJour;
+  nouvelle.appendChild(b);
+  derniere.replaceWith(nouvelle);
+}
+$("b4").onclick = listeExplorerV2;
+$("r4").onclick = listeExplorerV2;
+pages[5] = penseeDuJour;
+document.querySelectorAll("#tiroir button")[5].textContent = "💡 Pensée du jour";
+  </script>
 </body>
 </html>
