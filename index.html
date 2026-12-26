@@ -1445,6 +1445,14 @@ afficherPied = function () {
   document.querySelector("footer").style.display = "flex";
 };
 afficherPied(true);
+</script><script>
+/* ---------- RETRAIT DÉFINITIF DU MENU ---------- */
+document.querySelectorAll("#tiroir button").forEach(b => {
+  const t = b.textContent;
+  if (t.indexOf("Pilotage") !== -1 || t.indexOf("Connecteurs") !== -1 || t.indexOf("Outils simples") !== -1) {
+    b.remove();
+  }
+});
 </script>
 </body>
 </html>
