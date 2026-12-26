@@ -1073,6 +1073,78 @@ $("b4").onclick = listeExplorer;
 $("r3").onclick = listeStudio;
 $("r4").onclick = listeExplorer;
   </script><style>
+.etapes{display:flex;flex-direction:column;gap:8px;padding:4px 2px}
+.etape{display:flex;align-items:center;gap:10px;color:#8a8a8a;font-size:16px}
+.etape .dot{width:12px;height:12px;border-radius:50%;border:2px solid #555;flex:none}
+.etape.fini{color:#fff}
+.etape.fini .dot{border-color:#C9A227;background:#C9A227}
+.etape.en-cours{color:#C9A227}
+.etape.en-cours .dot{border-color:#C9A227;background:#C9A227;animation:respire 1.2s ease-in-out infinite}
+@keyframes respire{0%,100%{opacity:.3}50%{opacity:1}}
+@media (prefers-reduced-motion: reduce){.etape.en-cours .dot{animation:none}}
+</style>
+<script>
+/* ---------- ATTENTE AVEC ÉTAPES RÉELLES ---------- */
+function etapesAttente(bulle) {
+  bulle.innerHTML = "";
+  const box = document.createElement("div");
+  box.className = "etapes";
+  [["Question reçue", "fini"], ["Recherche de la réponse", "en-cours"], ["Réponse prête", ""]].forEach(([t, c]) => {
+    const l = document.createElement("div");
+    l.className = "etape " + c;
+    const d = document.createElement("span");
+    d.className = "dot";
+    const s = document.createElement("span");
+    s.textContent = t;
+    l.append(d, s);
+    box.appendChild(l);
+  });
+  bulle.appendChild(box);
+}
+async function poserAvecEtapes() {
+  const question = saisie.value.trim();
+  if (!question || envoyer.disabled) return;
+  saisie.value = "";
+  majBoutons();
+  if (!courante) {
+    courante = { id: Date.now(), titre: question.slice(0, 40), messages: [] };
+    conversations.push(courante);
+  }
+  const c = courante;
+  const accueilDiv = $("accueil");
+  if (accueilDiv) accueilDiv.remove();
+  rapides.style.display = "none";
+  ajouter(question, "moi");
+  envoyer.disabled = true;
+  const bulle = ajouter("", "ia");
+  etapesAttente(bulle);
+  c.messages.push({ role: "user", content: question });
+  try {
+    const r = await fetch(RELAIS, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: c.messages, memoire: resumeMemoire() })
+    });
+    const data = await r.json();
+    if (!r.ok || !data.reponse) throw new Error();
+    bulle.textContent = nettoyer(data.reponse);
+    ajouterEtoile(bulle, question, nettoyer(data.reponse));
+    c.messages.push({ role: "assistant", content: data.reponse });
+    sauver();
+    if (c.messages.length === 2) titrer(c, question, data.reponse);
+  } catch (e) {
+    c.messages.pop();
+    bulle.textContent = "Erreur de connexion. Réessayez.";
+    if (c.messages.length === 0) {
+      conversations = conversations.filter(x => x !== c);
+      courante = null;
+    }
+  }
+  envoyer.disabled = false;
+}
+envoyer.onclick = poserAvecEtapes;
+saisie.onkeydown = e => { if (e.key === "Enter") poserAvecEtapes(); };
+</script><style>
 .moi{background:rgba(255,255,255,.08);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.35);color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.35)}
   </style>
 </body>
