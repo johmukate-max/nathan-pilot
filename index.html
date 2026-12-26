@@ -1432,6 +1432,19 @@ const auteurNouveau = $("auteur");
   b.onclick = () => { fermer(); alert(nom + " : cette page arrive bientôt."); };
   tiroirNouveau.insertBefore(b, auteurNouveau);
 });
+</script><style>
+body{display:flex;flex-direction:column;height:100dvh}
+header{flex:none}
+#fil{flex:1 1 auto;min-height:0;overflow-y:auto}
+#rapides{flex:none}
+footer{flex:none !important;display:flex !important}
+</style>
+<script>
+/* ---------- BARRE DU BAS TOUJOURS VISIBLE ---------- */
+afficherPied = function () {
+  document.querySelector("footer").style.display = "flex";
+};
+afficherPied(true);
 </script>
 </body>
 </html>
