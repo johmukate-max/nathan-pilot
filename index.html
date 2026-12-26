@@ -1506,6 +1506,31 @@ $("n4").onclick = () => penseeDuJour();
   $("n3").onclick = () => { fermer(); listeJournal(); };
   $("n4").onclick = () => { fermer(); penseeDuJour(); };
 })();
+</script><script>
+/* ---------- BARRE DU BAS : EMOJIS COLORÉS ---------- */
+(function () {
+  const nav = document.getElementById("bas");
+  nav.style.setProperty("display", "flex", "important");
+  nav.style.setProperty("justify-content", "space-around", "important");
+  nav.style.setProperty("align-items", "center", "important");
+  nav.style.setProperty("padding", "8px 6px 12px", "important");
+  nav.style.setProperty("background", "#000", "important");
+  nav.style.setProperty("flex", "none", "important");
+  nav.style.setProperty("border-top", "1px solid #3a3a3a", "important");
+  nav.style.setProperty("border-radius", "28px 28px 0 0", "important");
+  const st = "background:none;border:0;width:72px;height:56px;padding:0;display:flex;align-items:center;justify-content:center;font-size:32px;line-height:1;cursor:pointer";
+  const em = (id, texte, emoji) =>
+    '<button id="' + id + '" style="' + st + '" aria-label="' + texte + '">' + emoji + '</button>';
+  nav.innerHTML =
+    em("n1", "Conversation", "💬") +
+    em("n2", "Bible", "📖") +
+    em("n3", "Journal", "📝") +
+    em("n4", "Pensée du jour", "💡");
+  $("n1").onclick = () => { fermer(); if (courante) afficherConv(courante); else accueilV2(); };
+  $("n2").onclick = bientotFn("Bible");
+  $("n3").onclick = () => { fermer(); listeJournal(); };
+  $("n4").onclick = () => { fermer(); penseeDuJour(); };
+})();
 </script><style>
 #rapides{display:none !important}
 </style>
