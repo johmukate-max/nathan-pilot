@@ -1185,6 +1185,139 @@ $("b4").onclick = listeExplorerV2;
 $("r4").onclick = listeExplorerV2;
 pages[5] = penseeDuJour;
 document.querySelectorAll("#tiroir button")[5].textContent = "💡 Pensée du jour";
-  </script>
+  </script><style>
+.rangee{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.pref{flex:1;min-width:90px;background:#2a2a2a;color:#fff;border:1px solid #3a3a3a;border-radius:16px;padding:12px 8px;font-size:17px;transition:background .15s,color .15s}
+.pref.on{background:#FFD400;color:#000;border-color:#FFD400;font-weight:bold}
+.pref.pleine{flex:none;width:100%;margin-top:8px}
+body.txt-gris #fil .r,body.txt-gris #fil .m,body.txt-gris #fil .q,body.txt-gris #fil .titre-page{color:#d0d0d0}
+body.txt-beige #fil .r,body.txt-beige #fil .m,body.txt-beige #fil .q,body.txt-beige #fil .titre-page{color:#e8dcc4}
+body.clair{background:#f5f5f5;color:#111}
+body.clair header,body.clair footer,body.clair #bas{background:#fff;border-color:#d8d8d8}
+body.clair h1,body.clair .titre-page,body.clair .bienvenue b,body.clair #tiroir h2,body.clair .carte .q{color:#111}
+body.clair small,body.clair .vide,body.clair .label,body.clair .mis-date,body.clair .stat span,body.clair .carte .r{color:#444}
+body.clair .carte,body.clair .stat,body.clair .connect,body.clair .info-bleue{background:#fff;border-color:#d8d8d8}
+body.clair .m,body.clair .ia{color:#111}
+body.clair .moi{background:#e4e4e4;color:#111;border-color:#111}
+body.clair input,body.clair textarea,body.clair select,body.clair .champ,body.clair .ligne .titre,body.clair .bouton-choix,body.clair .bouton-danger,body.clair .btn-gris,body.clair .etoile,body.clair .segment button,body.clair .mis-select,body.clair .pref,body.clair .rond,body.clair .logo{background:#fff;color:#111;border-color:#ccc}
+body.clair input::placeholder,body.clair textarea::placeholder{color:#888}
+body.clair .rond{background:#eee}
+body.clair .rond svg{stroke:#111}
+body.clair #envoyer{background:#111;color:#fff}
+body.clair #tiroir{background:#fff;border-color:#d8d8d8}
+body.clair #tiroir button{background:#f0f0f0;color:#111}
+body.clair #tiroir button.actif,body.clair .bouton-choix.actif,body.clair .segment button.actif,body.clair .bouton-principal{background:#111;color:#fff}
+body.clair .pref.on{background:#FFD400;color:#000}
+body.clair #auteur{border-color:#d8d8d8}
+</style>
+<script>
+/* ---------- PARAMÈTRES (nouvelle version) ---------- */
+let theme = "sombre";
+let couleurTexte = "blanc";
+try { theme = localStorage.getItem("nathan-pilot-theme") || "sombre"; } catch (e) {}
+try { couleurTexte = localStorage.getItem("nathan-pilot-texte") || "blanc"; } catch (e) {}
+
+function appliquerPersonnalisation() {
+  document.body.classList.remove("clair", "txt-gris", "txt-beige");
+  if (theme === "clair") {
+    document.body.classList.add("clair");
+  } else {
+    if (couleurTexte === "gris") document.body.classList.add("txt-gris");
+    if (couleurTexte === "beige") document.body.classList.add("txt-beige");
+  }
+}
+function choisirTheme(t) {
+  theme = t;
+  try { localStorage.setItem("nathan-pilot-theme", t); } catch (e) {}
+  appliquerPersonnalisation();
+  listeParametres2();
+}
+function choisirTexte(c) {
+  couleurTexte = c;
+  try { localStorage.setItem("nathan-pilot-texte", c); } catch (e) {}
+  appliquerPersonnalisation();
+  listeParametres2();
+}
+function listeParametres2() {
+  afficherPied(true);
+  rapides.style.display = "none";
+  const mk = (txt, actif, action) => {
+    const b = document.createElement("button");
+    b.className = "pref" + (actif ? " on" : "");
+    b.textContent = txt;
+    b.onclick = action;
+    return b;
+  };
+  const cadre = titre => {
+    const c = document.createElement("div");
+    c.className = "carte";
+    const q = document.createElement("div");
+    q.className = "q";
+    q.textContent = titre;
+    c.appendChild(q);
+    return c;
+  };
+  const texte = t => {
+    const d = document.createElement("div");
+    d.className = "r";
+    d.textContent = t;
+    return d;
+  };
+  const rangee = () => {
+    const d = document.createElement("div");
+    d.className = "rangee";
+    return d;
+  };
+
+  fil.innerHTML = '<div class="titre-page">Paramètres</div>';
+
+  const c1 = cadre("Taille des écritures");
+  const r1 = rangee();
+  [["petit", "Petit"], ["normal", "Normal"], ["grand", "Grand"]].forEach(([v, t]) => {
+    r1.appendChild(mk(t, taille === v, () => { appliquerTaille(v); listeParametres2(); }));
+  });
+  c1.appendChild(r1);
+
+  const c2 = cadre("Mémoire");
+  c2.appendChild(texte("Quand la mémoire est activée, un résumé court des 3 dernières conversations est envoyé au relais. Elle est désactivée par défaut."));
+  const r2 = rangee();
+  r2.appendChild(mk(memoireActive ? "Activée" : "Désactivée", memoireActive, () => { changerMemoire(); listeParametres2(); }));
+  c2.appendChild(r2);
+
+  const c3 = cadre("Mes données");
+  const bEff = mk("Effacer mes conversations et mes favoris", false, () => {
+    if (!confirm("Effacer toutes vos conversations et tous vos favoris ? Cette action est définitive.")) return;
+    conversations = [];
+    favoris = [];
+    courante = null;
+    sauver();
+    sauverFav();
+    listeParametres2();
+    alert("Conversations et favoris effacés.");
+  });
+  bEff.classList.add("pleine");
+  c3.appendChild(bEff);
+
+  const c4 = cadre("Personnalisation");
+  c4.appendChild(texte("Thème"));
+  const r4 = rangee();
+  r4.appendChild(mk("Sombre", theme === "sombre", () => choisirTheme("sombre")));
+  r4.appendChild(mk("Clair", theme === "clair", () => choisirTheme("clair")));
+  c4.appendChild(r4);
+  c4.appendChild(texte("Couleur du texte (thème sombre)"));
+  const r5 = rangee();
+  r5.appendChild(mk("Blanc", couleurTexte === "blanc", () => choisirTexte("blanc")));
+  r5.appendChild(mk("Gris clair", couleurTexte === "gris", () => choisirTexte("gris")));
+  r5.appendChild(mk("Beige", couleurTexte === "beige", () => choisirTexte("beige")));
+  c4.appendChild(r5);
+
+  const c5 = cadre("À propos");
+  c5.appendChild(texte("Nathan Pilot, votre assistant chrétien.\nCréée par Nathan Mukate, fondateur.\nVersion 1.0"));
+
+  fil.append(c1, c2, c3, c4, c5);
+}
+pages[7] = listeParametres2;
+appliquerPersonnalisation();
+</script>
 </body>
 </html>
