@@ -1318,6 +1318,120 @@ function listeParametres2() {
 }
 pages[7] = listeParametres2;
 appliquerPersonnalisation();
+</script><style>
+#bas{display:none !important}
+#rapides{gap:8px;padding:12px 10px 8px}
+.raccourci{flex:1;min-width:0;background:#1a1a1a;color:#fff;border:1px solid #3a3a3a;border-radius:18px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;line-height:1.2}
+.raccourci .ico-r{font-size:26px}
+</style>
+<script>
+/* ---------- NOUVEL ACCUEIL ET JOURNAL SPIRITUEL ---------- */
+const CLE_JOURNAL = "nathan-pilot-journal";
+let journal = [];
+try { journal = JSON.parse(localStorage.getItem(CLE_JOURNAL) || "[]"); } catch (e) { journal = []; }
+let noteEnEdition = null;
+
+function sauverJournal() {
+  try { localStorage.setItem(CLE_JOURNAL, JSON.stringify(journal)); } catch (e) {}
+}
+function bientotFn(nom) {
+  return () => alert(nom + " : cette page arrive bientôt.");
+}
+function accueilV2() {
+  afficherPied(true);
+  courante = null;
+  fil.innerHTML = '<div id="accueil"><img src="accueil.jpg" alt="" onerror="this.remove()"><div class="bienvenue"><b>Bonjour !</b><span>Comment puis-je vous aider ?</span></div></div>';
+  rapides.style.display = "flex";
+  saisie.value = "";
+  majBoutons();
+}
+rapides.innerHTML =
+  '<button class="raccourci" id="q1"><span class="ico-r">📖</span>Bible</button>' +
+  '<button class="raccourci" id="q2"><span class="ico-r">🙏</span>Mon moment avec Dieu</button>' +
+  '<button class="raccourci" id="q3"><span class="ico-r">📝</span>Journal spirituel</button>' +
+  '<button class="raccourci" id="q4"><span class="ico-r">🧭</span>Parcours biblique</button>';
+$("q1").onclick = bientotFn("Bible");
+$("q2").onclick = bientotFn("Mon moment avec Dieu");
+$("q3").onclick = () => listeJournal();
+$("q4").onclick = bientotFn("Parcours biblique");
+pages[0] = accueilV2;
+
+function listeJournal() {
+  afficherPied(false);
+  rapides.style.display = "none";
+  noteEnEdition = null;
+  fil.innerHTML =
+    '<div class="titre-page">Journal spirituel</div>' +
+    '<button class="btn-gris" id="j-retour">← Retour à l\'accueil</button>' +
+    '<div class="carte"><textarea class="champ" id="j-texte" rows="4" placeholder="Écrivez votre réflexion, votre prière ou votre reconnaissance…"></textarea>' +
+    '<button class="bouton-principal" id="j-save">Enregistrer la note</button></div>' +
+    '<div id="j-liste"></div>';
+  $("j-retour").onclick = accueilV2;
+  $("j-save").onclick = enregistrerNote;
+  afficherNotes();
+}
+function enregistrerNote() {
+  const t = $("j-texte").value.trim();
+  if (!t) return alert("Écrivez d'abord votre note.");
+  if (noteEnEdition) {
+    const n = journal.find(x => x.id === noteEnEdition);
+    if (n) { n.texte = t; n.modifie = new Date().toLocaleDateString("fr-FR"); }
+  } else {
+    journal.push({ id: Date.now(), texte: t, date: new Date().toLocaleDateString("fr-FR") });
+  }
+  sauverJournal();
+  listeJournal();
+}
+function afficherNotes() {
+  const box = $("j-liste");
+  if (!journal.length) {
+    box.innerHTML = '<div class="vide">Aucune note pour l\'instant.</div>';
+    return;
+  }
+  journal.slice().reverse().forEach(n => {
+    const c = document.createElement("div");
+    c.className = "carte";
+    const d = document.createElement("div");
+    d.className = "mis-date";
+    d.textContent = n.date + (n.modifie ? " (modifiée le " + n.modifie + ")" : "");
+    const t = document.createElement("div");
+    t.className = "r";
+    t.style.marginTop = "6px";
+    t.textContent = n.texte;
+    const acts = document.createElement("div");
+    acts.className = "mis-acts";
+    const bMod = document.createElement("button");
+    bMod.textContent = "Modifier";
+    bMod.onclick = () => {
+      noteEnEdition = n.id;
+      $("j-texte").value = n.texte;
+      $("j-texte").focus();
+      window.scrollTo(0, 0);
+    };
+    const bSup = document.createElement("button");
+    bSup.className = "danger";
+    bSup.textContent = "Supprimer";
+    bSup.onclick = () => {
+      if (!confirm("Supprimer cette note ?")) return;
+      journal = journal.filter(x => x !== n);
+      sauverJournal();
+      listeJournal();
+    };
+    acts.append(bMod, bSup);
+    c.append(d, t, acts);
+    box.appendChild(c);
+  });
+}
+
+/* Trois entrées du menu, à venir */
+const tiroirNouveau = $("tiroir");
+const auteurNouveau = $("auteur");
+[["📚 Étude biblique", "Étude biblique"], ["💭 Parole à méditer", "Parole à méditer"], ["🤝 Conseils pour la vie", "Conseils pour la vie"]].forEach(([txt, nom]) => {
+  const b = document.createElement("button");
+  b.textContent = txt;
+  b.onclick = () => { fermer(); alert(nom + " : cette page arrive bientôt."); };
+  tiroirNouveau.insertBefore(b, auteurNouveau);
+});
 </script>
 </body>
 </html>
