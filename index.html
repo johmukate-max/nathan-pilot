@@ -1482,6 +1482,30 @@ $("n4").onclick = () => penseeDuJour();
   $("n3").onclick = () => { fermer(); listeJournal(); };
   $("n4").onclick = () => { fermer(); penseeDuJour(); };
 })();
+</script><script>
+/* ---------- BARRE DU BAS : AFFICHAGE FORCÉ ---------- */
+(function () {
+  const nav = document.getElementById("bas");
+  nav.style.setProperty("display", "flex", "important");
+  nav.style.setProperty("justify-content", "space-around", "important");
+  nav.style.setProperty("align-items", "center", "important");
+  nav.style.setProperty("padding", "8px 6px 12px", "important");
+  nav.style.setProperty("background", "#000", "important");
+  nav.style.setProperty("flex", "none", "important");
+  nav.style.setProperty("border-top", "1px solid #3a3a3a", "important");
+  nav.style.setProperty("border-radius", "28px 28px 0 0", "important");
+  const st = "background:none;border:0;color:#2F8BFF;width:72px;height:56px;padding:0;display:flex;align-items:center;justify-content:center";
+  const ic = '<svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">';
+  nav.innerHTML =
+    '<button id="n1" style="' + st + '" aria-label="Conversation">' + ic + '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></button>' +
+    '<button id="n2" style="' + st + '" aria-label="Bible">' + ic + '<path d="M2 5c3-1.5 6-1.5 10 1 4-2.5 7-2.5 10-1v14c-3-1-6-1-10 1-4-2-7-2-10-1z"/><path d="M12 6v14"/></svg></button>' +
+    '<button id="n3" style="' + st + '" aria-label="Journal">' + ic + '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></button>' +
+    '<button id="n4" style="' + st + '" aria-label="Pensée du jour">' + ic + '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.6.6 1 1.4 1 2.5h6c0-1.1.4-1.9 1-2.5A6 6 0 0 0 12 3z"/></svg></button>';
+  $("n1").onclick = () => { fermer(); if (courante) afficherConv(courante); else accueilV2(); };
+  $("n2").onclick = bientotFn("Bible");
+  $("n3").onclick = () => { fermer(); listeJournal(); };
+  $("n4").onclick = () => { fermer(); penseeDuJour(); };
+})();
 </script><style>
 #rapides{display:none !important}
 </style>
