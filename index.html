@@ -1533,6 +1533,6 @@ $("n4").onclick = () => penseeDuJour();
 })();
 </script><style>
 #rapides{display:none !important}
-</style><style>body{position:fixed !important;inset:0;height:auto !important}</style>
+</style><style><script>document.querySelectorAll("#tiroir button").forEach(b=>{[["Étude biblique","etude"],["Parole à méditer","parole"],["Conseils pour la vie","conseils"]].forEach(([n,p])=>{if(b.textContent.includes(n))b.onclick=()=>{location.href="pages.html#"+p}})})</script>body{position:fixed !important;inset:0;height:auto !important}</style>
 </body>
 </html>
