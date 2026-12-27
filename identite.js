@@ -43,4 +43,4 @@
   }
   renommer();
   new MutationObserver(renommer).observe(document.body, { childList: true, subtree: true });
-})();if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+})();if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");document.head.appendChild(Object.assign(document.createElement("script"), { src: "bible-ia.js" }));
