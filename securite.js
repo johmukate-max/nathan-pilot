@@ -1,4 +1,4 @@
-/* Sécurité SAPIORA : avertit si l'enregistrement échoue, garde une copie des données illisibles, et enrichit la mémoire. Ne supprime rien. */
+/* Sécurité SAPIORA : avertit si l'enregistrement échoue, garde des copies, enrichit la mémoire et permet de remettre une copie. Ne supprime rien. */
 (function () {
   // A. Avertir si l'enregistrement échoue
   let avertiEnregistrement = false;
@@ -15,9 +15,13 @@
     }
   };
 
-  // B. Garder une copie des données illisibles, sans rien effacer
+  // B. Copies : données illisibles mises de côté, et bonne copie à jour
   const DONNEES = ["nathan-pilot-conversations", "nathan-pilot-favoris", "nathan-pilot-journal", "nathan-pilot-taches", "nathan-pilot-pilotage", "nathan-pilot-afaire"];
   const PREFIXE_COPIE = "nathan-pilot-sauvegarde-";
+  const PREFIXE_BONNE = "nathan-pilot-bonne-copie-";
+  const PREFIXE_AVANT = "nathan-pilot-avant-restauration-";
+  const LIBELLES = { conversations: "Conversations", favoris: "Favoris", journal: "Journal", taches: "Tâches", pilotage: "Pilotage", afaire: "À faire" };
+  const nomDe = cle => cle.replace("nathan-pilot-", "");
 
   function estLisible(texte) {
     try { JSON.parse(texte); return true; } catch (e) { return false; }
@@ -38,7 +42,7 @@
       try { texte = localStorage.getItem(cle); } catch (e) { return; }
       if (texte === null || estLisible(texte) || copieDejaFaite(texte)) return;
       try {
-        localStorage.setItem(PREFIXE_COPIE + cle.replace("nathan-pilot-", "") + "-" + Date.now(), texte);
+        localStorage.setItem(PREFIXE_COPIE + nomDe(cle) + "-" + Date.now(), texte);
         copieCreee = true;
       } catch (e) {}
     });
@@ -47,7 +51,20 @@
     }
   }
 
+  function sauverBonnesCopies() {
+    DONNEES.forEach(cle => {
+      let texte;
+      try { texte = localStorage.getItem(cle); } catch (e) { return; }
+      if (texte === null || !estLisible(texte)) return;
+      const copie = PREFIXE_BONNE + nomDe(cle);
+      try {
+        if (localStorage.getItem(copie) !== texte) localStorage.setItem(copie, texte);
+      } catch (e) {}
+    });
+  }
+
   sauvegarderIllisibles();
+  sauverBonnesCopies();
 
   // C. Mémoire plus riche : 10 conversations, et 2 favoris au maximum
   const LIMITE_MEMOIRE = 2000;
@@ -87,7 +104,63 @@
     }
   };
 
-  // Texte affiché : « 3 dernières conversations » devient « 10 dernières conversations »
+  // D. Remettre une bonne copie, après avoir gardé l'état actuel
+  function restaurables() {
+    return DONNEES.filter(cle => {
+      try { return localStorage.getItem(PREFIXE_BONNE + nomDe(cle)) !== null; } catch (e) { return false; }
+    });
+  }
+
+  function restaurer(cle) {
+    const bonne = localStorage.getItem(PREFIXE_BONNE + nomDe(cle));
+    if (bonne === null) return;
+    if (!confirm("Remettre la copie de « " + LIBELLES[nomDe(cle)] + " » ? Ce qui est enregistré maintenant sera d'abord gardé dans une copie.")) return;
+    try {
+      const actuel = localStorage.getItem(cle);
+      if (actuel !== null) localStorage.setItem(PREFIXE_AVANT + nomDe(cle) + "-" + Date.now(), actuel);
+    } catch (e) {
+      alert("Impossible de garder l'état actuel. Rien n'a été remis.");
+      return;
+    }
+    try {
+      localStorage.setItem(cle, bonne);
+    } catch (e) {
+      alert("Impossible de remettre la copie. Rien n'a été effacé.");
+      return;
+    }
+    alert("Copie remise. L'application va se recharger.");
+    location.reload();
+  }
+
+  function ajouterCarteRestauration() {
+    if (document.getElementById("carte-restauration")) return;
+    const titres = Array.from(document.querySelectorAll(".q")).filter(q => q.textContent.trim() === "Mes données");
+    if (!titres.length) return;
+    const dispo = restaurables();
+    if (!dispo.length) return;
+    const carte = document.createElement("div");
+    carte.className = "carte";
+    carte.id = "carte-restauration";
+    const titre = document.createElement("div");
+    titre.className = "q";
+    titre.textContent = "Copie de secours";
+    carte.appendChild(titre);
+    const texte = document.createElement("div");
+    texte.className = "r";
+    texte.textContent = "Si une donnée a été abîmée, tu peux la remettre ici. Rien n'est effacé sans copie.";
+    carte.appendChild(texte);
+    dispo.forEach(cle => {
+      const b = document.createElement("button");
+      b.className = "bouton-choix";
+      b.textContent = "Remettre « " + LIBELLES[nomDe(cle)] + " »";
+      b.onclick = () => restaurer(cle);
+      carte.appendChild(b);
+    });
+    const parent = titres[0].closest(".carte");
+    if (parent) parent.after(carte);
+  }
+
+  // Affichage : texte corrigé et carte de restauration
   const ANCIEN_TEXTE = "3 dernières conversations";
   const NOUVEAU_TEXTE = "10 dernières conversations";
   function corrigerTexte() {
@@ -99,6 +172,10 @@
       if (n.nodeValue.includes(ANCIEN_TEXTE)) n.nodeValue = n.nodeValue.split(ANCIEN_TEXTE).join(NOUVEAU_TEXTE);
     }
   }
-  corrigerTexte();
-  new MutationObserver(corrigerTexte).observe(document.body, { childList: true, subtree: true });
+  function surAffichage() {
+    corrigerTexte();
+    ajouterCarteRestauration();
+  }
+  surAffichage();
+  new MutationObserver(surAffichage).observe(document.body, { childList: true, subtree: true });
 })();
