@@ -43,4 +43,4 @@
   }
   renommer();
   new MutationObserver(renommer).observe(document.body, { childList: true, subtree: true });
-})();
+})();if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
