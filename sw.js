@@ -1,5 +1,5 @@
 const CACHE = "nathan-pilot-v1";
-const FICHIERS = ["./", "index.html", "bible.html", "pages.html", "identite.js?v=10", "sapiora.png", "manifest.json", "IMG-20261217-WA0019.jpg"];
+const FICHIERS = ["./", "index.html", "bible.html", "pages.html", "identite.js?v=10", "bible-ia.js", "securite.js", "sapiora.png", "manifest.json", "IMG-20261217-WA0019.jpg"];
 
 self.addEventListener("install", e => {
   self.skipWaiting();
