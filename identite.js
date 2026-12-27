@@ -1,6 +1,6 @@
 /* Identité SAPIORA : nom, logo et bleu. Ne touche ni aux données ni à l'IA. */
 (function () {
-  const LOGO = "icone.png?v=2";
+  const LOGO = "sapiora.png";
   const style = document.createElement("style");
   style.textContent =
     ".logo-sapiora{width:100%;height:100%;border-radius:50%;display:block;object-fit:cover}" +
