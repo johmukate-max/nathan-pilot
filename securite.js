@@ -1,4 +1,4 @@
-/* Sécurité SAPIORA : avertit si l'enregistrement échoue, et garde une copie des données illisibles. Ne supprime rien. */
+/* Sécurité SAPIORA : avertit si l'enregistrement échoue, garde une copie des données illisibles, et enrichit la mémoire. Ne supprime rien. */
 (function () {
   // A. Avertir si l'enregistrement échoue
   let avertiEnregistrement = false;
@@ -48,4 +48,57 @@
   }
 
   sauvegarderIllisibles();
+
+  // C. Mémoire plus riche : 10 conversations, et 2 favoris au maximum
+  const LIMITE_MEMOIRE = 2000;
+  const coupe = (t, n) => String(t || "").replace(/\s+/g, " ").trim().slice(0, n);
+
+  window.resumeMemoire = function () {
+    try {
+      if (localStorage.getItem("nathan-pilot-memoire") !== "on") return "";
+      const liste = typeof conversations !== "undefined" && Array.isArray(conversations) ? conversations : [];
+      const actuelle = typeof courante !== "undefined" && courante ? courante : null;
+      const autres = liste
+        .filter(c => c && Array.isArray(c.messages) && c.messages.length && !(actuelle && c.id === actuelle.id))
+        .slice(-10);
+      if (!autres.length) return "";
+
+      const lignes = [];
+      let total = 0;
+      for (const c of autres.slice().reverse()) {
+        const question = (c.messages.find(m => m.role === "user") || {}).content;
+        const reponse = c.messages.slice().reverse().find(m => m.role === "assistant");
+        let ligne = "- Sujet : " + coupe(c.titre || "Conversation", 30) + ". Question : " + coupe(question, 60);
+        if (reponse) ligne += ". Réponse : " + coupe(reponse.content, 60);
+        if (total + ligne.length + 1 > LIMITE_MEMOIRE) break;
+        lignes.unshift(ligne);
+        total += ligne.length + 1;
+      }
+
+      const favs = typeof favoris !== "undefined" && Array.isArray(favoris) ? favoris.slice(-2) : [];
+      const lignesFav = favs.map(f => "- " + coupe(f && f.question, 80)).filter(l => l.length > 2);
+      if (lignesFav.length) {
+        const bloc = "Favoris gardés :\n" + lignesFav.join("\n");
+        if (total + bloc.length + 1 <= LIMITE_MEMOIRE) lignes.push(bloc);
+      }
+      return lignes.join("\n");
+    } catch (e) {
+      return "";
+    }
+  };
+
+  // Texte affiché : « 3 dernières conversations » devient « 10 dernières conversations »
+  const ANCIEN_TEXTE = "3 dernières conversations";
+  const NOUVEAU_TEXTE = "10 dernières conversations";
+  function corrigerTexte() {
+    const marche = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = marche.nextNode())) {
+      const parent = n.parentElement;
+      if (!parent || parent.closest("script,style,textarea")) continue;
+      if (n.nodeValue.includes(ANCIEN_TEXTE)) n.nodeValue = n.nodeValue.split(ANCIEN_TEXTE).join(NOUVEAU_TEXTE);
+    }
+  }
+  corrigerTexte();
+  new MutationObserver(corrigerTexte).observe(document.body, { childList: true, subtree: true });
 })();
