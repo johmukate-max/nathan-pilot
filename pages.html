@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>Nathan Pilot</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icone.png" type="image/png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#161616;color:#fff;font-family:Roboto,Arial,sans-serif;--t:20px;padding-bottom:30px}
+body.petit{--t:17px}
+body.grand{--t:24px}
+header{position:sticky;top:0;padding:10px 12px;background:#000;border-bottom:1px solid #3a3a3a}
+h1{margin:6px 0 0;font-size:22px;text-align:center}
+button{font:inherit;font-size:18px;color:inherit;background:#1a1a1a;border:1px solid #3a3a3a;border-radius:18px;padding:12px 14px}
+main{max-width:460px;margin:0 auto;padding:16px 14px;display:flex;flex-direction:column;gap:14px;text-align:center}
+.grand-emoji{font-size:54px}
+.theme{background:#0f3d2e;border-color:#2e7d5b;color:#fff;font-weight:bold;padding:18px;font-size:20px}
+.texte{font-size:var(--t);line-height:1.6;margin:0}
+.carte{background:#1f1f1f;border:1px solid #3a3a3a;border-radius:20px;padding:14px}
+.carte b{display:block;margin:8px 0}
+.actions{display:flex;gap:8px}
+.actions button{flex:1;padding:10px 4px;font-size:16px}
+body.clair{background:#f5f5f5;color:#111}
+body.clair header,body.clair button,body.clair .carte{background:#fff;border-color:#d8d8d8}
+body.clair .theme{background:#0f3d2e;color:#fff}
+body.gris{color:#cfcfcf}
+body.beige{color:#eadfc8}
+</style>
+</head>
+<body>
+<header>
+  <button id="retour">← Retour</button>
+  <h1 id="titre"></h1>
+</header>
+<main id="page"></main>
+<script>
+const NOMS = ("Genèse,Exode,Lévitique,Nombres,Deutéronome,Josué,Juges,Ruth,1 Samuel,2 Samuel,1 Rois,2 Rois,1 Chroniques,2 Chroniques,Esdras,Néhémie,Esther,Job,Psaumes,Proverbes,Ecclésiaste,Cantique des cantiques,Ésaïe,Jérémie,Lamentations,Ézéchiel,Daniel,Osée,Joël,Amos,Abdias,Jonas,Michée,Nahum,Habacuc,Sophonie,Aggée,Zacharie,Malachie," +
+"Matthieu,Marc,Luc,Jean,Actes,Romains,1 Corinthiens,2 Corinthiens,Galates,Éphésiens,Philippiens,Colossiens,1 Thessaloniciens,2 Thessaloniciens,1 Timothée,2 Timothée,Tite,Philémon,Hébreux,Jacques,1 Pierre,2 Pierre,1 Jean,2 Jean,3 Jean,Jude,Apocalypse").split(",");
+
+/* Les textes ci-dessous (questions et conseils) peuvent être corrigés. Les versets viennent de la Bible. */
+const ETUDES = [
+  ["🌱 La foi", ["Hébreux 11:1", "Romains 10:17", "Jacques 2:17"], ["Que veut dire « croire » pour vous ?", "Comment votre foi se voit-elle dans vos actions ?"]],
+  ["🙏 La prière", ["Matthieu 6:6", "Philippiens 4:6", "1 Thessaloniciens 5:17"], ["Quand priez-vous dans la journée ?", "Qu'allez-vous dire à Dieu aujourd'hui ?"]],
+  ["❤️ L'amour", ["Jean 13:34", "1 Corinthiens 13:4", "1 Jean 4:19"], ["Qui est difficile à aimer pour vous ?", "Quel geste d'amour pouvez-vous faire aujourd'hui ?"]],
+  ["🕊️ Le pardon", ["Éphésiens 4:32", "Colossiens 3:13", "1 Jean 1:9"], ["Avez-vous quelque chose à demander pardon ?", "Qui avez-vous besoin de pardonner ?"]],
+  ["⚓ L'espérance", ["Romains 15:13", "Jérémie 29:11", "Hébreux 6:19"], ["Qu'est-ce qui vous inquiète pour l'avenir ?", "Quel passage vous donne du courage ?"]]
+];
+const CONSEILS = [
+  ["😟 La peur", ["Ésaïe 41:10", "Psaumes 56:4", "2 Timothée 1:7"], "Dites à Dieu exactement ce qui vous fait peur. Parlez-en aussi à une personne de confiance."],
+  ["😠 La colère", ["Proverbes 15:1", "Jacques 1:19", "Éphésiens 4:26"], "Avant de répondre, attendez un moment. Écoutez d'abord, parlez ensuite, avec calme."],
+  ["🛠️ Le travail", ["Colossiens 3:23", "Proverbes 14:23", "Proverbes 16:3"], "Faites bien la petite tâche d'aujourd'hui. Avancez un pas à la fois."],
+  ["👨‍👩‍👧 La famille", ["Exode 20:12", "Colossiens 3:14", "Romains 12:18"], "Écoutez, remerciez et demandez pardon. Si quelqu'un vous fait du mal, demandez de l'aide à une personne de confiance."],
+  ["💰 L'argent", ["Proverbes 21:5", "Hébreux 13:5", "1 Timothée 6:10"], "Notez vos dépenses. Achetez d'abord le nécessaire et évitez de décider trop vite."]
+];
+const PAROLES = ["Jean 3:16", "Psaumes 23:1", "Philippiens 4:13", "Josué 1:9", "Proverbes 3:5", "Matthieu 11:28", "Romains 8:28", "Ésaïe 40:31", "Psaumes 46:2", "Jean 14:6", "Psaumes 119:105", "Matthieu 6:33", "1 Pierre 5:7", "Jean 14:27", "Psaumes 37:5", "Lamentations 3:22", "Galates 5:22", "Matthieu 5:9", "Psaumes 34:8", "Romains 12:12", "Jean 8:12", "Psaumes 121:2", "Matthieu 7:7", "2 Corinthiens 5:17", "Michée 6:8", "Psaumes 27:1", "Jean 15:5", "Hébreux 13:8", "Psaumes 118:24", "1 Jean 4:8", "Matthieu 5:16"];
+
+const page = document.getElementById("page"), titre = document.getElementById("titre");
+let bible = null, decalage = 0;
+
+function reglages() {
+  let t = "normal", th = "sombre", c = "blanc";
+  try {
+    t = localStorage.getItem("nathan-pilot-taille") || t;
+    th = localStorage.getItem("nathan-pilot-theme") || th;
+    c = localStorage.getItem("nathan-pilot-texte") || c;
+  } catch (e) {}
+  document.body.className = t + (th === "clair" ? " clair" : " " + c);
+}
+function el(type, texte, classe, action) {
+  const e = document.createElement(type);
+  if (texte) e.textContent = texte;
+  if (classe) e.className = classe;
+  if (action) e.onclick = action;
+  return e;
+}
+
+/* La Bible est lue là où la page Bible l'a rangée. Rien n'est effacé. */
+function lireBible() {
+  return new Promise(ok => {
+    const r = indexedDB.open("nathan-pilot-bible", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("textes");
+    r.onerror = () => ok(null);
+    r.onsuccess = () => {
+      const g = r.result.transaction("textes").objectStore("textes").get("lsg");
+      g.onsuccess = () => ok(g.result || null);
+      g.onerror = () => ok(null);
+    };
+  });
+}
+
+function passage(ref) {
+  const m = ref.match(/^(.+) (\d+):(\d+)$/);
+  const l = NOMS.indexOf(m[1]), c = m[2] - 1, v = +m[3];
+  const texte = bible[l] && bible[l][c] && bible[l][c][v - 1];
+  const carte = el("div", "", "carte");
+  if (!texte) { carte.textContent = "Passage introuvable : " + ref; return carte; }
+  const actions = el("div", "", "actions");
+  actions.append(
+    el("button", "📖 Lire le chapitre", "", () => location.href = "bible.html#c=" + l + "." + c + "." + v),
+    el("button", "📋 Copier", "", () => navigator.clipboard.writeText(texte + "\n— " + ref + " (Louis Segond 1910)")
+      .then(() => alert("Copié : " + ref), () => alert("La copie n'a pas marché."))));
+  carte.append(el("p", texte, "texte"), el("b", ref), actions);
+  return carte;
+}
+
+function liste(emoji, rubrique, donnees) {
+  page.appendChild(el("div", emoji, "grand-emoji"));
+  donnees.forEach((d, i) => page.appendChild(el("button", d[0], "theme", () => location.hash = rubrique + "=" + i)));
+}
+
+function afficher() {
+  page.replaceChildren();
+  window.scrollTo(0, 0);
+  const [rubrique, n] = location.hash.slice(1).split("=");
+  if (rubrique === "conseils") {
+    const d = CONSEILS[n];
+    titre.textContent = d ? d[0] : "🤝 Conseils pour la vie";
+    if (!d) return liste("🤝", "conseils", CONSEILS);
+    page.appendChild(el("p", d[2], "texte carte"));
+    d[1].forEach(r => page.appendChild(passage(r)));
+  } else if (rubrique === "parole") {
+    titre.textContent = "💭 Parole à méditer";
+    const maintenant = new Date();
+    const jour = Math.floor((maintenant.getTime() - maintenant.getTimezoneOffset() * 60000) / 86400000);
+    page.append(el("div", "💭", "grand-emoji"), passage(PAROLES[(jour + decalage) % PAROLES.length]),
+      el("p", "Lisez lentement. Qu'est-ce que ce verset vous dit aujourd'hui ?", "texte"),
+      el("button", "🔄 Un autre verset", "theme", () => { decalage++; afficher(); }));
+  } else {
+    const d = ETUDES[n];
+    titre.textContent = d ? d[0] : "📚 Étude biblique";
+    if (!d) return liste("📚", "etude", ETUDES);
+    d[1].forEach(r => page.appendChild(passage(r)));
+    const q = el("div", "", "carte");
+    q.appendChild(el("b", "Pour réfléchir"));
+    d[2].forEach(x => q.appendChild(el("p", x, "texte")));
+    page.appendChild(q);
+  }
+}
+
+document.getElementById("retour").onclick = () => {
+  const [rubrique, n] = location.hash.slice(1).split("=");
+  if (n !== undefined) location.hash = rubrique; else location.href = "./";
+};
+reglages();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+lireBible().then(b => {
+  bible = b;
+  if (bible) { window.onhashchange = afficher; return afficher(); }
+  page.append(el("p", "Ouvrez d'abord la Bible une fois, puis revenez ici.", "texte"),
+    el("button", "📖 Ouvrir la Bible", "theme", () => location.href = "bible.html"));
+});
+</script>
+</body>
+</html>
