@@ -1,6 +1,6 @@
 {
-  "name": "Nathan Pilot",
-  "short_name": "Nathan Pilot",
+  "name": "SAPIORA",
+  "short_name": "SAPIORA",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -8,13 +8,13 @@
   "theme_color": "#000000",
   "icons": [
     {
-      "src": "icone.png",
+      "src": "icone.png?v=2",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icone.png",
+      "src": "icone.png?v=2",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
