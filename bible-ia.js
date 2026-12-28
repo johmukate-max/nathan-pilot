@@ -3,6 +3,8 @@
   const NOMS = "Genèse,Exode,Lévitique,Nombres,Deutéronome,Josué,Juges,Ruth,1 Samuel,2 Samuel,1 Rois,2 Rois,1 Chroniques,2 Chroniques,Esdras,Néhémie,Esther,Job,Psaumes,Proverbes,Ecclésiaste,Cantique des cantiques,Ésaïe,Jérémie,Lamentations,Ézéchiel,Daniel,Osée,Joël,Amos,Abdias,Jonas,Michée,Nahum,Habacuc,Sophonie,Aggée,Zacharie,Malachie,Matthieu,Marc,Luc,Jean,Actes,Romains,1 Corinthiens,2 Corinthiens,Galates,Éphésiens,Philippiens,Colossiens,1 Thessaloniciens,2 Thessaloniciens,1 Timothée,2 Timothée,Tite,Philémon,Hébreux,Jacques,1 Pierre,2 Pierre,1 Jean,2 Jean,3 Jean,Jude,Apocalypse".split(",");
   const simple = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const LIVRES = NOMS.map((n, i) => [simple(n), i]).concat([["psaume", 18]]).sort((a, b) => b[0].length - a[0].length);
+  // Question qui renvoie au passage précédent, sans le nommer : « ce chapitre », « mot pour mot »…
+  const RENVOI = /\b(ce|cet|le|la)\s+(chapitre|passage|verset|texte)\b|mot (pour|a) mot/;
 
   function lireBible() {
     return new Promise(ok => {
@@ -30,10 +32,35 @@
     return refs.slice(0, 4);
   }
 
+  // La réponse dit « le livre des Juges… le chapitre 13 » sans écrire « Juges 13 » : on prend le premier livre cité et le premier chapitre
+  function livreEtChapitre(texte) {
+    const t = simple(texte);
+    const chap = t.match(/chapitre\s+(\d+)/);
+    if (!chap) return [];
+    let premier = null;
+    LIVRES.forEach(([nom, l]) => {
+      const m = new RegExp("(?<![a-z0-9])" + nom.replace(/ /g, "\\s*") + "(?![a-z0-9])").exec(t);
+      if (m && (premier === null || m.index < premier.index)) premier = { index: m.index, l };
+    });
+    return premier ? [[premier.l, +chap[1], 0, 0]] : [];
+  }
+
   async function versets(messages) {
-    const questions = messages.filter(m => m.role === "user").slice(-3).reverse();
-    let refs = [];
-    for (const q of questions) { refs = trouver(q.content); if (refs.length) break; }
+    const derniere = messages[messages.length - 1];
+    const dernierUser = derniere && derniere.role === "user";
+    let refs = dernierUser ? trouver(derniere.content) : [];
+    if (!refs.length && dernierUser && RENVOI.test(simple(derniere.content))) {
+      const reponses = messages.filter(m => m.role === "assistant");
+      const reponse = reponses[reponses.length - 1];
+      if (reponse) {
+        refs = trouver(reponse.content);
+        if (!refs.length) refs = livreEtChapitre(reponse.content);
+      }
+    }
+    if (!refs.length) {
+      const questions = messages.filter(m => m.role === "user").slice(-3).reverse();
+      for (const q of questions) { refs = trouver(q.content); if (refs.length) break; }
+    }
     if (!refs.length) return "";
     const bible = await lireBible();
     if (!bible) return "";
