@@ -50,11 +50,11 @@
     const dernierUser = derniere && derniere.role === "user";
     let refs = dernierUser ? trouver(derniere.content) : [];
     if (!refs.length && dernierUser && RENVOI.test(simple(derniere.content))) {
-      const reponses = messages.filter(m => m.role === "assistant");
-      const reponse = reponses[reponses.length - 1];
-      if (reponse) {
-        refs = trouver(reponse.content);
-        if (!refs.length) refs = livreEtChapitre(reponse.content);
+      const reponses = messages.filter(m => m.role === "assistant").slice(-5).reverse();
+      for (const r of reponses) {
+        refs = trouver(r.content);
+        if (!refs.length) refs = livreEtChapitre(r.content);
+        if (refs.length) break;
       }
     }
     if (!refs.length) {
