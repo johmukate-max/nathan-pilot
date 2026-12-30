@@ -1,4 +1,4 @@
-/* Envoie à l'IA le vrai texte Louis Segond des passages demandés. Ne modifie aucune donnée. */
+/* Envoie à l'IA le vrai texte Louis Segond et remplace les codes [[...]] par le texte exact. Ne modifie aucune donnée. */
 (function () {
   const NOMS = "Genèse,Exode,Lévitique,Nombres,Deutéronome,Josué,Juges,Ruth,1 Samuel,2 Samuel,1 Rois,2 Rois,1 Chroniques,2 Chroniques,Esdras,Néhémie,Esther,Job,Psaumes,Proverbes,Ecclésiaste,Cantique des cantiques,Ésaïe,Jérémie,Lamentations,Ézéchiel,Daniel,Osée,Joël,Amos,Abdias,Jonas,Michée,Nahum,Habacuc,Sophonie,Aggée,Zacharie,Malachie,Matthieu,Marc,Luc,Jean,Actes,Romains,1 Corinthiens,2 Corinthiens,Galates,Éphésiens,Philippiens,Colossiens,1 Thessaloniciens,2 Thessaloniciens,1 Timothée,2 Timothée,Tite,Philémon,Hébreux,Jacques,1 Pierre,2 Pierre,1 Jean,2 Jean,3 Jean,Jude,Apocalypse".split(",");
   const simple = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -22,7 +22,7 @@
   }
 
   function trouver(texte) {
-    let t = simple(texte);
+    let t = simple(texte).replace(/[–—]/g, "-");
     const refs = [];
     LIVRES.forEach(([nom, l]) => {
       const motif = new RegExp("(?<![a-z0-9])" + nom.replace(/ /g, "\\s*") +
@@ -72,15 +72,44 @@
     }).filter(Boolean).join("\n\n").slice(0, 4000);
   }
 
+  // Remplace [[Psaumes 133:1]] par le texte exact de la Bible du téléphone
+  async function completer(reponse) {
+    const bible = await lireBible();
+    return reponse.replace(/\[\[([^\]]+)\]\]/g, (tout, ref) => {
+      const trouve = trouver(ref)[0];
+      if (bible && trouve) {
+        const [l, c, v, fin] = trouve;
+        const chap = bible[l] && bible[l][c - 1];
+        if (chap && v && v <= chap.length) {
+          const dernier = Math.min(Math.max(fin, v), chap.length, v + 9);
+          return "« " + chap.slice(v - 1, dernier).join(" ") + " »\n" +
+            NOMS[l] + " " + c + ":" + v + (dernier > v ? "-" + dernier : "") + " (Louis Segond 1910)";
+        }
+      }
+      return ref + " (texte à vérifier dans la Bible)";
+    });
+  }
+
   const envoi = window.fetch.bind(window);
   window.fetch = async function (url, options) {
-    if (url === "https://nathan-pilot.johmukate.workers.dev" && options && options.body) {
+    const versIA = url === "https://nathan-pilot.johmukate.workers.dev" && options && options.body;
+    if (versIA) {
       try {
         const corps = JSON.parse(options.body);
         const texte = await versets(corps.messages);
         if (texte) options = Object.assign({}, options, { body: JSON.stringify(Object.assign(corps, { versets: texte })) });
       } catch (e) {}
     }
-    return envoi(url, options);
+    const retour = await envoi(url, options);
+    if (versIA) {
+      try {
+        const donnees = await retour.clone().json();
+        if (donnees.reponse && donnees.reponse.includes("[[")) {
+          donnees.reponse = await completer(donnees.reponse);
+          return new Response(JSON.stringify(donnees), { status: retour.status, headers: { "Content-Type": "application/json" } });
+        }
+      } catch (e) {}
+    }
+    return retour;
   };
 })();
