@@ -128,7 +128,8 @@ async function chercherGoogle(q) {
       const x = m[1].match(new RegExp("<" + balise + "[^>]*>([\\s\\S]*?)</" + balise + ">"));
       return x ? decoder(x[1]) : "";
     };
-    return { titre: pick("title"), source: pick("source"), date: pick("pubDate"), lien: pick("link") };
+    const site = decoder((m[1].match(/<source url="([^"]+)"/) || [])[1] || "");
+    return { titre: pick("title"), source: pick("source"), date: pick("pubDate"), lien: pick("link"), site };
   }).sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0)).slice(0, 4);
 }
 
@@ -180,7 +181,7 @@ function bloc(res) {
 }
 
 function listeLiens(res) {
-  const lignes = res.actu.map(a => "• " + a.titre + "\n" + (a.source || "Source inconnue") + ", " + jourCourt(a.date) + "\n" + a.lien)
+  const lignes = res.actu.map(a => "• " + a.titre + "\n" + (a.source || "Source inconnue") + ", " + jourCourt(a.date) + (a.site ? "\nSite : " + a.site : "") + "\n" + a.lien)
     .concat(res.wiki.map(w => "• " + w.titre + " (Wikipédia)\n" + w.lien));
   return lignes.length ? "\n\nSources :\n\n" + lignes.slice(0, 4).join("\n\n") : "";
 }
