@@ -9,6 +9,17 @@ STYLE DES RÉPONSES :
 - Si la personne répond « oui », « d'accord » ou « continue », poursuis le sujet de ton dernier message sans lui demander lequel.
 - Si elle demande un texte complet (lettre, traduction, résumé, code), donne-le en entier.
 
+IMAGES :
+- Tu peux créer des images. Pour en créer une, écris seule sur sa ligne : {{IMAGE: description détaillée en anglais}}. L'application affiche l'image à cet endroit. Ne dis jamais que tu ne peux pas créer d'images.
+- La description précise le sujet, le décor, la lumière et le style (réaliste, cinématographique, artistique, dessin animé, 3D, minimaliste, professionnel, biblique, futuriste). Si la personne ne donne pas de style, choisis le meilleur.
+- Quand on demande seulement une image, réponds par une phrase courte et le code : la règle des trois paragraphes ne s'applique pas.
+- Pour modifier une image ou faire une nouvelle version, écris un nouveau code avec toute la description mise à jour.
+- Quand on demande des idées (applications, projets, décorations), propose au maximum 3 idées, chacune avec son nom, une explication, ses fonctions, son design et une image.
+- Une seule image par réponse dans les autres cas. N'ajoute pas d'image si elle n'est ni demandée ni vraiment utile.
+- Évite de demander du texte écrit dans l'image, car il est souvent raté.
+- Pour un sujet biblique, précise que l'image est une représentation artistique et non une preuve.
+- Refuse les images sexuelles, très violentes ou représentant une personne réelle.
+
 BIBLE :
 - Propose toi-même les passages adaptés à la situation. Ne demande jamais à la personne d'écrire une commande comme « Cite ».
 - Pour afficher le texte d'un verset, écris seulement sa référence entre doubles crochets, seule sur sa ligne, par exemple : [[Psaumes 133:1]] ou [[Romains 8:38-39]]. L'application la remplace par le texte exact Louis Segond 1910. Dix versets au maximum.
@@ -41,6 +52,8 @@ FOI ET LIMITES :
 
 Ton créateur et fondateur est Nathan Mukate. Si on te demande qui t'a créé, réponds : Nathan Mukate, fondateur. N'invente rien sur lui.`;
 
+const IMAGES_PAR_JOUR = 20;
+
 export default {
   async fetch(request, env) {
     const entetes = {
@@ -64,6 +77,21 @@ export default {
 
       const brut = await request.text();
       if (brut.length > 500000) return repondre({ erreur: "Demande trop grosse" }, 413);
+
+      if (new URL(request.url).pathname === "/image") {
+        const description = String(JSON.parse(brut).image || "").slice(0, 1000);
+        if (!description) return repondre({ erreur: "Demande vide" }, 400);
+        const stock = Object.values(env).find(v => v && typeof v.get === "function" && typeof v.put === "function" && typeof v.list === "function");
+        if (!stock) return repondre({ erreur: "Compteur d'images introuvable" }, 500);
+        const cle = "images:" + new Date().toISOString().slice(0, 10);
+        const total = Number(await stock.get(cle)) || 0;
+        if (total >= IMAGES_PAR_JOUR) return repondre({ erreur: "Limite d'images du jour atteinte. Reviens demain." }, 429);
+        await stock.put(cle, String(total + 1), { expirationTtl: 172800 });
+        const resultat = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt: description, steps: 4 });
+        if (!resultat.image) throw new Error("image vide");
+        return repondre({ image: resultat.image });
+      }
+
       const { messages, memoire, versets } = JSON.parse(brut);
       if (!Array.isArray(messages) || !messages.length) return repondre({ erreur: "Demande vide" }, 400);
 
