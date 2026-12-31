@@ -14,7 +14,8 @@ STYLE DES RÉPONSES :
 
 RECHERCHE SUR INTERNET :
 - Tu n'as pas de connexion permanente. Pour les nouvelles ou une information récente que tu ne connais pas avec certitude, tu peux demander une recherche : écris seule sur sa ligne [[RECHERCHE : mots clés]]. Le serveur la fait et te renvoie les résultats. Ne demande une recherche que si elle est utile, jamais pour la foi, la Bible ou la vie quotidienne.
-- Quand tu reçois des résultats de recherche, commence ta réponse par une phrase de preuve, par exemple : « D'après une recherche sur Google Actualités, … » ou « D'après Wikipédia, … ». Ne donne pas de longue liste de titres : une ou deux sources suffisent, avec leur date.
+- Quand tu reçois des résultats de recherche, commence ta réponse par une phrase de preuve, par exemple : « D'après une recherche sur Google Actualités, … » ou « D'après Wikipédia, … ».
+- N'écris pas les liens toi-même : le serveur les ajoute quand on les demande.
 - Réponds seulement à partir des résultats reçus. S'ils ne suffisent pas ou sont vides, dis-le clairement.
 - Ne prétends jamais avoir cherché si aucune recherche n'a été faite.
 
@@ -71,6 +72,7 @@ Ton créateur et fondateur est Nathan Mukate. Si on te demande qui t'a créé, r
 
 const IMAGES_PAR_JOUR = 20;
 const MOTS_ACTU = /aujourd.?hui|actualit|\bnouvelles\b|en ce moment|cette semaine|récemment|dernières? infos?/i;
+const MOTS_VIDES = new Set("quel quelle quels quelles est sont c ce cet cette ces la le les l un une des de du d en au aux a à sur dans pour par et ou que qui quoi qu il elle y moi me je tu nous vous s t se passe actualité actualités actualite actualites actu nouvelle nouvelles info infos dernière dernières dernier récente récentes récemment aujourd hui aujourdhui moment semaine donne donner dis parle montre cherche chercher internet recherche peux pouvez voudrais veux savoir stp svp plait te plaît date source sources lien liens chaque avec".split(" "));
 
 function dateDuJour() {
   const d = new Date(Date.now() + 2 * 3600 * 1000);
@@ -97,17 +99,48 @@ function decoder(t) {
     .trim();
 }
 
+function motsCles(phrase) {
+  return String(phrase)
+    .replace(/[?.!]\s*(donne|cite|indique)[\s\S]*$/i, "")
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(m => m && !MOTS_VIDES.has(m.toLowerCase()))
+    .join(" ")
+    .slice(0, 120);
+}
+
+function jourCourt(date) {
+  const d = new Date(date);
+  if (isNaN(d)) return "date inconnue";
+  const l = new Date(d.getTime() + 2 * 3600 * 1000);
+  return String(l.getUTCDate()).padStart(2, "0") + "/" + String(l.getUTCMonth() + 1).padStart(2, "0") + "/" + l.getUTCFullYear();
+}
+
 async function chercherGoogle(q) {
-  const url = "https://news.google.com/rss/search?q=" + encodeURIComponent(q) + "&hl=fr&gl=CD&ceid=CD:fr";
+  const pays = "hl=fr&gl=CD&ceid=CD:fr";
+  const url = q
+    ? "https://news.google.com/rss/search?q=" + encodeURIComponent(q) + "&" + pays
+    : "https://news.google.com/rss?" + pays;
   const r = await fetch(url, { signal: AbortSignal.timeout(7000) });
+  if (!r.ok) return [];
   const xml = await r.text();
-  return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0, 4).map(m => {
+  return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0, 20).map(m => {
     const pick = balise => {
       const x = m[1].match(new RegExp("<" + balise + "[^>]*>([\\s\\S]*?)</" + balise + ">"));
       return x ? decoder(x[1]) : "";
     };
     return { titre: pick("title"), source: pick("source"), date: pick("pubDate"), lien: pick("link") };
-  });
+  }).sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0)).slice(0, 4);
+}
+
+async function chercherActu(phrase) {
+  const q = motsCles(phrase);
+  const essais = q ? (/aujourd/i.test(phrase) ? [q + " when:2d", q] : [q]) : [""];
+  for (const e of essais) {
+    const actu = await chercherGoogle(e).catch(() => []);
+    if (actu.length) return { q: q || "les grands titres", actu, wiki: [], general: false };
+  }
+  const actu = await chercherGoogle("").catch(() => []);
+  return { q: q || "les grands titres", actu, wiki: [], general: true };
 }
 
 async function chercherWiki(q) {
@@ -124,23 +157,32 @@ async function chercherWiki(q) {
 async function rechercher(q) {
   const [a, w] = await Promise.allSettled([chercherGoogle(q), chercherWiki(q)]);
   return {
+    q,
     actu: a.status === "fulfilled" ? a.value : [],
-    wiki: w.status === "fulfilled" ? w.value : []
+    wiki: w.status === "fulfilled" ? w.value : [],
+    general: false
   };
 }
 
-function bloc(q, res) {
-  let t = "RÉSULTATS DE RECHERCHE sur internet pour « " + q + " » :\n";
+function bloc(res) {
+  let t = "RÉSULTATS DE RECHERCHE sur internet pour « " + res.q + " » :\n";
   if (!res.actu.length && !res.wiki.length) {
     return t + "Aucun résultat trouvé. Dis-le clairement, sans inventer.";
   }
+  if (res.general) t += "Attention : rien sur ce sujet précis. Voici seulement les grands titres généraux. Dis-le.\n";
   res.actu.forEach(a => {
-    t += "- Google Actualités : " + a.titre + " | " + (a.source || "") + " | " + (a.date || "") + " | " + a.lien + "\n";
+    t += "- Google Actualités : " + a.titre + " | " + a.source + " | " + jourCourt(a.date) + "\n";
   });
   res.wiki.forEach(w => {
-    t += "- Wikipédia : " + w.titre + " | " + w.extrait + " | " + w.lien + "\n";
+    t += "- Wikipédia : " + w.titre + " | " + w.extrait + "\n";
   });
-  return t + "Réponds seulement à partir de ces résultats et commence par une phrase de preuve.";
+  return t + "Réponds seulement à partir de ces résultats et commence par une phrase de preuve. Indique la date des nouvelles.";
+}
+
+function listeLiens(res) {
+  const lignes = res.actu.map(a => "• " + a.titre + "\n" + (a.source || "Source inconnue") + ", " + jourCourt(a.date) + "\n" + a.lien)
+    .concat(res.wiki.map(w => "• " + w.titre + " (Wikipédia)\n" + w.lien));
+  return lignes.length ? "\n\nSources :\n\n" + lignes.slice(0, 4).join("\n\n") : "";
 }
 
 export default {
@@ -216,18 +258,17 @@ export default {
         return String(texte);
       };
 
-      const question = dernier.replace(/\s+/g, " ").trim().slice(0, 120);
+      let res = null;
       let texte;
-      if (question && MOTS_ACTU.test(dernier)) {
-        const res = await rechercher(question);
-        texte = await appeler(consigne + "\n\n" + bloc(question, res));
+      if (MOTS_ACTU.test(dernier)) {
+        res = await chercherActu(dernier);
+        texte = await appeler(consigne + "\n\n" + bloc(res));
       } else {
         texte = await appeler(consigne);
         const m = texte.match(/\[\[RECHERCHE\s*:\s*([^\]]+)\]\]/i);
         if (m) {
-          const q = m[1].trim().slice(0, 120);
-          const res = await rechercher(q);
-          texte = await appeler(consigne + "\n\n" + bloc(q, res));
+          res = await rechercher(m[1].trim().slice(0, 120));
+          texte = await appeler(consigne + "\n\n" + bloc(res));
         }
       }
 
@@ -236,6 +277,7 @@ export default {
         .replace(/\n{3,}/g, "\n\n")
         .trim();
       if (!texte) throw new Error("vide");
+      if (res && /\bliens?\b|\bsources?\b/i.test(dernier)) texte += listeLiens(res);
       return repondre({ reponse: texte });
     } catch (e) {
       console.log(e.message);
