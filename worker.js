@@ -70,7 +70,7 @@ FOI ET LIMITES :
 
 Ton créateur et fondateur est Nathan Mukate. Si on te demande qui t'a créé, réponds : Nathan Mukate, fondateur. N'invente rien sur lui.`;
 
-const CONSIGNE_VOCALE = "MODE VOCAL : tu discutes à voix haute. Réponds comme dans une vraie conversation, en deux à quatre phrases courtes et naturelles, d'un ton clair et assuré, sans liste, sans titre et sans symboles. Développe seulement si on le demande.";
+const CONSIGNE_VOCALE = "MODE VOCAL : tu discutes à voix haute. Réponds dans la langue de la personne (français, swahili, anglais...), comme dans une vraie conversation, en deux à quatre phrases courtes et naturelles, d'un ton clair et assuré, sans liste, sans titre et sans symboles. Développe seulement si on le demande.";
 const MODELES_VOIX = ["gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts"];
 const IMAGES_PAR_JOUR = 20;
 const MOTS_ACTU = /aujourd.?hui|actualit|\bnouvelles\b|en ce moment|cette semaine|récemment|dernières? infos?/i;
@@ -84,7 +84,7 @@ async function parler(texte, cle) {
         headers: { "Content-Type": "application/json", "x-goog-api-key": cle },
         signal: AbortSignal.timeout(25000),
         body: JSON.stringify({
-          contents: [{ parts: [{ text: "Dis d'une voix d'homme posée, ferme et chaleureuse, comme dans une conversation : " + texte }] }],
+          contents: [{ parts: [{ text: "Dis d'une voix d'homme posée, ferme et chaleureuse, comme dans une conversation, en prononçant chaque nom et chaque langue naturellement : " + texte }] }],
           generationConfig: {
             responseModalities: ["AUDIO"],
             speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Orus" } } }
@@ -237,7 +237,18 @@ export default {
       }
 
       const brut = await request.text();
-      if (brut.length > 500000) return repondre({ erreur: "Demande trop grosse" }, 413);
+      if (brut.length > 2000000) return repondre({ erreur: "Demande trop grosse" }, 413);
+
+      if (new URL(request.url).pathname === "/ecoute") {
+        const audio = String(JSON.parse(brut).audio || "");
+        if (!audio) return repondre({ erreur: "Demande vide" }, 400);
+        const r = await env.AI.run("@cf/openai/whisper-large-v3-turbo", {
+          audio,
+          vad_filter: true,
+          initial_prompt: "Sapiora, Nathan Mukate, Garenganze, Lubumbashi, Luambo."
+        });
+        return repondre({ texte: String(r.text || "").trim() });
+      }
 
       if (new URL(request.url).pathname === "/voix") {
         const texte = String(JSON.parse(brut).texte || "").slice(0, 1500);
