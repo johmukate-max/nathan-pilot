@@ -70,9 +70,38 @@ FOI ET LIMITES :
 
 Ton créateur et fondateur est Nathan Mukate. Si on te demande qui t'a créé, réponds : Nathan Mukate, fondateur. N'invente rien sur lui.`;
 
+const CONSIGNE_VOCALE = "MODE VOCAL : tu discutes à voix haute. Réponds comme dans une vraie conversation, en deux à quatre phrases courtes et naturelles, d'un ton clair et assuré, sans liste, sans titre et sans symboles. Développe seulement si on le demande.";
+const MODELES_VOIX = ["gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts"];
 const IMAGES_PAR_JOUR = 20;
 const MOTS_ACTU = /aujourd.?hui|actualit|\bnouvelles\b|en ce moment|cette semaine|récemment|dernières? infos?/i;
 const MOTS_VIDES = new Set("quel quelle quels quelles est sont c ce cet cette ces la le les l un une des de du d en au aux a à sur dans pour par et ou que qui quoi qu il elle y moi me je tu nous vous s t se passe actualité actualités actualite actualites actu nouvelle nouvelles info infos dernière dernières dernier récente récentes récemment aujourd hui aujourdhui moment semaine donne donner dis parle montre cherche chercher internet recherche peux pouvez voudrais veux savoir stp svp plait te plaît date source sources lien liens chaque avec".split(" "));
+
+async function parler(texte, cle) {
+  for (const modele of MODELES_VOIX) {
+    try {
+      const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + modele + ":generateContent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": cle },
+        signal: AbortSignal.timeout(25000),
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: "Dis d'une voix d'homme posée, ferme et chaleureuse, comme dans une conversation : " + texte }] }],
+          generationConfig: {
+            responseModalities: ["AUDIO"],
+            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Orus" } } }
+          }
+        })
+      });
+      if (!r.ok) { console.log("voix " + modele + " " + r.status); continue; }
+      const j = await r.json();
+      const son = j.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+      if (son?.data) {
+        const taux = Number((String(son.mimeType).match(/rate=(\d+)/) || [])[1]) || 24000;
+        return { audio: son.data, taux };
+      }
+    } catch (e) { console.log("voix " + e.message); }
+  }
+  return null;
+}
 
 function dateDuJour() {
   const d = new Date(Date.now() + 2 * 3600 * 1000);
@@ -210,6 +239,14 @@ export default {
       const brut = await request.text();
       if (brut.length > 500000) return repondre({ erreur: "Demande trop grosse" }, 413);
 
+      if (new URL(request.url).pathname === "/voix") {
+        const texte = String(JSON.parse(brut).texte || "").slice(0, 1500);
+        if (!texte) return repondre({ erreur: "Demande vide" }, 400);
+        if (!env.GEMINI_KEY) return repondre({ erreur: "Clé de voix absente" }, 500);
+        const son = await parler(texte, env.GEMINI_KEY);
+        return son ? repondre(son) : repondre({ erreur: "Voix indisponible" }, 502);
+      }
+
       if (new URL(request.url).pathname === "/image") {
         const description = String(JSON.parse(brut).image || "").slice(0, 1000);
         if (!description) return repondre({ erreur: "Demande vide" }, 400);
@@ -224,7 +261,7 @@ export default {
         return repondre({ image: resultat.image });
       }
 
-      const { messages, memoire, versets } = JSON.parse(brut);
+      const { messages, memoire, versets, vocal } = JSON.parse(brut);
       if (!Array.isArray(messages) || !messages.length) return repondre({ erreur: "Demande vide" }, 400);
 
       const dernier = String(messages[messages.length - 1]?.content || "");
@@ -242,6 +279,7 @@ export default {
       if (typeof versets === "string" && versets.trim()) {
         consigne += "\n\nTexte biblique Louis Segond 1910 fourni par l'application. Cite-le exactement :\n" + versets.slice(0, 12000);
       }
+      if (vocal) consigne += "\n\n" + CONSIGNE_VOCALE;
 
       const suite = messages.slice(-15).map(m => ({
         role: m?.role === "assistant" ? "assistant" : "user",
